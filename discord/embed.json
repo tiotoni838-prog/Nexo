@@ -1,0 +1,45 @@
+{
+  "username": "Nexo FPS",
+  "avatar_url": "https://raw.githubusercontent.com/tiotoni838-prog/Nexo/vibe/nexo-frontier-vertical-slice-951e24/game/client/logo.svg",
+  "content": "🎮 **NEXO FPS 1.6.0** — ¡Battle Royale disponible! ⬇️",
+  "embeds": [
+    {
+      "title": "Descargar Nexo FPS",
+      "description": "Battle Royale original: **24 armas**, 3 mapas con zonas de loot, **9 personajes con rol**, vehículos (moto/buggy/todoterreno/blindado/bote), 6 mascotas, Pase de Batalla, ruleta con pity (épico a 10 giros, legendario a 50), tienda con Dalos y NX, armario y evolutivas. Sin pay-to-win.",
+      "color": 7238911,
+      "fields": [
+        {
+          "name": "🪟 Windows",
+          "value": "[NexoFPS-1.6.0-windows-x64.zip (aplicación nativa)](https://github.com/tiotoni838-prog/Nexo/raw/vibe/nexo-frontier-vertical-slice-951e24/releases/NexoFPS-1.6.0-windows-x64.zip)",
+          "inline": true
+        },
+        {
+          "name": "🐧 Linux",
+          "value": "[NexoFPS-1.6.0-linux-x64.zip (aplicación nativa)](https://github.com/tiotoni838-prog/Nexo/raw/vibe/nexo-frontier-vertical-slice-951e24/releases/NexoFPS-1.6.0-linux-x64.zip)",
+          "inline": true
+        },
+        {
+          "name": "🍎 macOS",
+          "value": "[Página de descarga](https://github.com/tiotoni838-prog/Nexo/blob/vibe/nexo-frontier-vertical-slice-951e24/README.md) — se genera con `cd game && npm run desktop`",
+          "inline": true
+        },
+        {
+          "name": "🤖 Android (APK)",
+          "value": "[NexoFPS-1.6.0-android.apk — APK nativa firmada, Android 5.0+](https://github.com/tiotoni838-prog/Nexo/raw/vibe/nexo-frontier-vertical-slice-951e24/releases/NexoFPS-1.6.0-android.apk)",
+          "inline": true
+        },
+        {
+          "name": "📱 iOS / navegador del teléfono",
+          "value": "[NexoFPS-1.6.0-web.html — descarga directa sin ZIP, un clic en el teléfono](https://github.com/tiotoni838-prog/Nexo/raw/vibe/nexo-frontier-vertical-slice-951e24/releases/NexoFPS-1.6.0-web.html). Ábrelo con el navegador y pulsa pantalla completa. iOS: requiere Xcode/App Store (cuando se active la cuenta de desarrollador).",
+          "inline": false
+        },
+        {
+          "name": "🖥️ Servidor online (Node.js 20+)",
+          "value": "[NexoFPS-1.6.0-servidor.zip — con tienda PayPal y panel de ganancias](https://github.com/tiotoni838-prog/Nexo/raw/vibe/nexo-frontier-vertical-slice-951e24/releases/NexoFPS-1.6.0-servidor.zip)",
+          "inline": false
+        }
+      ],
+      "footer": { "text": "Nexo FPS · Battle Royale · Sin pay-to-win · v1.6.0" }
+    }
+  ]
+}
