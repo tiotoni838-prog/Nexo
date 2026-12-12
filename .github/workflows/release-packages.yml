@@ -178,11 +178,8 @@ jobs:
         with:
           name: nexo-red-${{ matrix.target }}
           path: |
-            nexo-red-windows.zip
             nexo-red-windows-setup.exe
-            nexo-red-linux.tar.gz
             nexo-red-linux-amd64.deb
-            nexo-red-macos.zip
             nexo-red-macos.dmg
           if-no-files-found: error
           retention-days: 30
@@ -227,6 +224,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="nexo-red-latest"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then TAG="${GITHUB_REF_NAME}"; fi
           for asset in \
             app-release.apk \
             nexo-red-ios-device-app.zip \
@@ -253,7 +251,7 @@ jobs:
           body: |
             ## Descargas de NEXO RED
             - Android: NEXO-RED-Android.apk (APK universal).
-            - Windows: NEXO-RED-Windows-Setup.exe.
+            - Windows: nexo-red-windows-setup.exe.
             - Linux: nexo-red-linux-amd64.deb.
             - macOS: nexo-red-macos.dmg.
             - Web: nexo-red-web.zip (sitio para alojar en un servidor).
