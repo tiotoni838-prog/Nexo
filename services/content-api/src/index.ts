@@ -13,7 +13,7 @@ const json = (value: unknown, status = 200) =>
     },
   });
 
-const text = (value: unknown, max: number) =>
+const text = (value: unknown, max: number): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= max;
 
 const validHttpsUrl = (value: unknown) => {
@@ -144,7 +144,7 @@ export default {
           !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(body.version)) ||
           !Number.isInteger(body.buildNumber) || Number(body.buildNumber) < 1 ||
           !validHttpsUrl(body.downloadUrl) || typeof body.downloadUrl !== "string" ||
-          !text(body.releaseNotes ?? "", 12000)) {
+          typeof (body.releaseNotes ?? "") !== "string" || String(body.releaseNotes ?? "").length > 12000) {
         return json({ error: "Invalid release manifest." }, 400);
       }
       const manifest = {
