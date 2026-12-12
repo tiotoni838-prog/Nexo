@@ -11,7 +11,8 @@
 ## Fase 1 — Fundamentos locales
 - [ ] Identidad local por dispositivo.
 - [ ] Persistencia cifrada, migraciones y recuperación.
-- [ ] Cola de salida persistente, deduplicación y expiración.
+- [x] Cola de salida persistente inicial y deduplicación por ID.
+- [ ] Expiración, límites de tamaño y recuperación transaccional.
 - [ ] Gestión de contactos y conversaciones.
 
 ## Fase 2 — Seguridad
