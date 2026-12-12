@@ -29,7 +29,7 @@ class NearbyDiscoveryController {
   final String _localPeerId;
   final NearbyPermissionGate _permissionGate;
   late final NearbyInboxReceiver _inboxReceiver = NearbyInboxReceiver(
-    service: _service,
+    payloads: _service.payloadReceivedStream,
     inbox: MessageInboxStore(localDeviceId: _localPeerId),
   );
 
