@@ -1,53 +1,67 @@
 # Compilaciones y descargas de NEXO RED
 
-## Compilaciones automáticas
+## Descargas directas
 
-Configura la variable de repositorio `NEXO_API_BASE_URL` con la URL del Content API para que todas las compilaciones incluyan el centro de noticias y el comprobador de versiones.
+El workflow `.github/workflows/release-packages.yml` compila las plataformas
+cuando hay cambios en `nexo-red-development`, al publicar una etiqueta `v*`
+o al ejecutarlo manualmente.
 
-El workflow `.github/workflows/release-packages.yml` se ejecuta en cada
-actualización de `nexo-red-development`, al publicar una etiqueta `v*` o al
-lanzarlo manualmente desde GitHub Actions. Cada ejecución genera paquetes de
-prueba descargables; cuando se ejecuta con una etiqueta `v*` y todas las
-plataformas compilan, también crea un GitHub Release permanente.
+En cada compilación correcta de la rama de desarrollo se actualiza la
+prepublicación pública **NEXO RED - Última compilación**, con etiqueta
+`nexo-red-latest`. Sus archivos se descargan individualmente desde la sección
+**Assets** de GitHub Releases. Android se publica como un único APK universal,
+por lo que el usuario no tiene que extraer un ZIP para instalarlo.
 
-Cuando finaliza correctamente, publica artefactos descargables en la ejecución:
+- Android: APK universal de 32/64 bits ARM y x86-64 en un solo archivo.
+- Windows: paquete ZIP de la aplicación; todavía no es un instalador MSI/EXE.
+- Linux: paquete TAR.GZ; todavía no es un instalador DEB/AppImage.
+- macOS: aplicación .app dentro de ZIP; requiere extraerla y puede requerir
+  autorización de Gatekeeper.
+- Web: paquete ZIP del sitio estático; debe desplegarse en un servidor web.
+- iOS: archivo de compilación sin firma y paquete de simulador; no es un IPA
+  instalable en un iPhone físico.
 
-- Android: APK release dividido por ABI (arm64-v8a, armeabi-v7a y x86_64).
-- iOS dispositivo: IPA sin firma para la configuración universal de iPhone/iPad.
-- iOS simulador: paquete .app para simulador, archivado en ZIP.
-- Windows: carpeta de distribución comprimida en ZIP.
-- Linux: bundle de distribución en TAR.GZ.
-- macOS: aplicación .app en ZIP.
-- Web: carpeta estática compilada.
+Los artefactos temporales de Actions se conservan 30 días. Los Assets de la
+prepublicación de GitHub Releases permanecen disponibles hasta que se reemplacen
+con la siguiente compilación. Las etiquetas `v*` generan releases versionadas.
 
-Los artefactos de Actions se conservan durante 30 días. No son enlaces de
-descarga permanentes ni una publicación en una tienda.
+## Firma y actualizaciones Android
+
+Para instalar una actualización encima de una instalación anterior, el APK
+debe conservar el mismo identificador de paquete y estar firmado con la misma
+clave privada. Esta automatización no debe prometer actualizaciones en sitio
+hasta configurar una clave de firma Android persistente en secretos protegidos
+de GitHub Actions. Si la firma cambia, Android puede exigir desinstalar la
+versión anterior, lo que puede borrar los datos locales.
+
+Nunca guardes un keystore ni contraseñas de firma en el repositorio público.
+Configura los secretos de firma antes de distribuir actualizaciones estables.
 
 ## Restricciones de iOS
 
-El paquete de dispositivo iOS sin firma no se puede instalar directamente en
-un iPhone. Para distribución real se necesita firma válida, perfiles de
-aprovisionamiento y configuración de cuenta Apple Developer. No compartir
-certificados ni claves privadas en el repositorio o en el chat; deben guardarse
-como secretos protegidos de GitHub Actions y configurarse en un flujo de firma.
+La instalación en un iPhone físico requiere firma válida, perfiles de
+aprovisionamiento y configuración de Apple Developer o distribución admitida
+por Apple. El paquete de simulador sirve para pruebas, no para un iPhone real.
+No subir certificados ni claves privadas al repositorio o al chat.
 
-El paquete de simulador sirve para pruebas en simulador, no para instalarlo en
-un iPhone físico.
+## Compatibilidad y calidad
 
-## Estado de calidad
+La versión mínima de Android depende del `minSdk` generado y de los requisitos
+de los plugins nativos. No se debe anunciar Android 10 o superior hasta fijar
+ese mínimo y probarlo en dispositivos físicos de las versiones objetivo.
 
 Una compilación correcta solo demuestra que el código compila en ese runner.
-No demuestra que las funciones de mensajería, cifrado, Bluetooth, llamadas o
-sincronización estén terminadas. Antes de publicar una versión estable se
-requieren pruebas en dispositivos físicos, revisión de seguridad y una lista
-de funciones realmente disponibles.
+No demuestra que mensajería, cifrado E2E, Bluetooth, llamadas, sincronización o
+contactos en red estén terminados. Antes de una versión estable se requieren
+pruebas en dispositivos reales, revisión de seguridad y documentación de
+funciones disponibles.
 
-## Cómo descargar
+## Descargar
 
-1. Abrir la pestaña Actions del repositorio.
-2. Elegir la ejecución **NEXO RED Release Packages**.
-3. Esperar a que todos los trabajos terminen correctamente.
-4. Descargar el artefacto correspondiente en la sección Artifacts.
+1. Abre la página **Releases** del repositorio.
+2. Entra en **NEXO RED - Última compilación**.
+3. En **Assets**, pulsa directamente el archivo `.apk` para Android.
+4. Espera a que termine la descarga y abre el APK para instalarlo.
 
-Si una tarea falla o sigue en cola, no habrá un paquete completo para esa
-plataforma en esa ejecución.
+No uses el ZIP de Actions para instalar Android cuando esté disponible el APK
+individual en Releases.
