@@ -75,6 +75,20 @@ void main() {
     expect(await store.getAll(), hasLength(1));
   });
 
+  test('serializes concurrent inserts with the same message ID', () async {
+    final store = MessageInboxStore(localDeviceId: 'local-device');
+    final encoded = MessageEnvelope.fromMessage(incomingMessage()).encode();
+
+    final results = await Future.wait([
+      store.insert(encodedEnvelope: encoded, transportPeerId: 'peer-a'),
+      store.insert(encodedEnvelope: encoded, transportPeerId: 'peer-b'),
+    ]);
+
+    expect(results.where((result) => result == InboxInsertResult.inserted), hasLength(1));
+    expect(results.where((result) => result == InboxInsertResult.duplicate), hasLength(1));
+    expect(await store.getAll(), hasLength(1));
+  });
+
   test('rejects malformed envelopes without changing the inbox', () async {
     final store = MessageInboxStore(localDeviceId: 'local-device');
 
