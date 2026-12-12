@@ -5,7 +5,7 @@ import 'nearby_permission_gate.dart';
 /// Owns the user-visible lifecycle of local peer discovery and advertising.
 ///
 /// Incoming connection requests are exposed to the UI. The UI must display
-/// [NearbyConnectionRequest.authenticationPin] and obtain user approval
+/// [ConnectionRequest.authenticationPin] and obtain user approval
 /// before calling [acceptConnection].
 class NearbyDiscoveryController {
   NearbyDiscoveryController({
