@@ -8,9 +8,10 @@ clients only read public news and platform release manifests.
 
 - `GET /v1/news`: visible news, sorted newest first. Future posts stay hidden;
   expired posts disappear. Omitting `expiresAt` keeps a post until it is deleted.
+- `GET /v1/admin/news`: authenticated list including scheduled and expired posts.
 - `POST /v1/admin/news`: create a post.
 - `DELETE /v1/admin/news/{id}`: remove a post immediately.
-- `GET /v1/app/manifest?platform=android|ios|windows|linux|macos`: latest release.
+- `GET /v1/app/manifest?platform=android|ios|windows|linux|macos|web`: latest release.
 - `POST /v1/admin/releases/{platform}`: publish/replace a release manifest.
 
 Admin requests require `Authorization: Bearer ADMIN_TOKEN`. Never put this
@@ -46,7 +47,7 @@ the bot removes it from the feed.
 }
 ```
 
-Publish a separate manifest per platform. The app compares the installed
+Publish a separate manifest per platform, including Web. For Web, point the download URL to the published site. The app compares the installed
 version and shows an optional dialog. Choosing to stay dismisses that version's
 prompt but does not disable the app. The user can check manually in the
 Actualizaciones screen.
