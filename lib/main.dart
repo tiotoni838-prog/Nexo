@@ -78,7 +78,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   Future<void> _checkForUpdates() async {
-    if (_checkingUpdate || !mounted) return;
+    if (_checkingUpdate || !mounted) { return; }
     _checkingUpdate = true;
     try {
       await checkForOptionalUpdate(context);
@@ -344,7 +344,7 @@ class _ContactsPageState extends State<ContactsPage> {
 
   Future<void> _removeContact(NexoContact contact) async {
     await _store.remove(contact.peerId);
-    if (mounted) _reload();
+    if (mounted) { _reload(); }
   }
 
   @override
@@ -492,13 +492,13 @@ class _NetworkPageState extends State<NetworkPage> {
       });
       if (mounted) { setState(() => _status = 'Listo para buscar dispositivos cercanos.'); }
     } catch (error) {
-      if (mounted) setState(() => _status = 'No se pudo preparar la red: $error');
+      if (mounted) { setState(() => _status = 'No se pudo preparar la red: $error'); }
     }
   }
 
   Future<void> _startNearby() async {
     final controller = _controller;
-    if (controller == null || _busy) return;
+    if (controller == null || _busy) { return; }
     setState(() {
       _busy = true;
       _status = 'Solicitando permisos y buscando dispositivos...';
@@ -509,7 +509,7 @@ class _NetworkPageState extends State<NetworkPage> {
     } catch (error) {
       if (mounted) { setState(() => _status = 'No se pudo iniciar la conexión cercana: $error'); }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) { setState(() => _busy = false); }
     }
   }
 
