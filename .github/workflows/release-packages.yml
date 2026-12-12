@@ -3,6 +3,7 @@ name: NEXO RED Release Packages
 on:
   workflow_dispatch:
   push:
+    branches: [nexo-red-development]
     tags:
       - 'v*'
 
