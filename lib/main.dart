@@ -323,11 +323,12 @@ class _MyNexoCodeCard extends StatelessWidget {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
                         await Clipboard.setData(
                           ClipboardData(text: device.deviceId),
                         );
                         if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        messenger.showSnackBar(
                           const SnackBar(content: Text('Tu código NEXO se copió.')),
                         );
                       },
@@ -948,11 +949,12 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
                       IconButton(
                         tooltip: 'Copiar mi ID',
                         onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(context);
                           await Clipboard.setData(
                             ClipboardData(text: identity.deviceId),
                           );
                           if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
+                          messenger.showSnackBar(
                             const SnackBar(
                               content: Text('ID copiado. Compártelo solo con quien quieras añadir.'),
                             ),
