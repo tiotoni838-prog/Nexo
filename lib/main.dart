@@ -25,7 +25,7 @@ class NexoRedApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4268F5)),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF087E70)),
       scaffoldBackgroundColor: const Color(0xFFF6F7FB),
     ),
     home: const HomeShell(),
@@ -44,6 +44,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   bool _checkingUpdate = false;
   static const pages = [
     ChatsPage(),
+    CallsPage(),
     ContactsPage(),
     NetworkPage(),
     NewsPage(),
@@ -52,6 +53,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   ];
   static const labels = [
     'Chats',
+    'Llamadas',
     'Contactos',
     'Red',
     'Noticias',
@@ -60,6 +62,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   ];
   static const icons = [
     Icons.chat_bubble_rounded,
+    Icons.call_rounded,
     Icons.people_alt_rounded,
     Icons.hub_rounded,
     Icons.campaign_rounded,
@@ -120,7 +123,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         actions: [
           IconButton(
             tooltip: 'Ajustes',
-            onPressed: () => setState(() => selected = 5),
+            onPressed: () => setState(() => selected = 6),
             icon: const Icon(Icons.settings_rounded),
           ),
         ],
@@ -160,10 +163,12 @@ class ChatsPage extends StatefulWidget {
 
 class _ChatsPageState extends State<ChatsPage> {
   late Future<List<InboxMessage>> _messages;
+  late Future<DeviceIdentity> _identity;
 
   @override
   void initState() {
     super.initState();
+    _identity = DeviceIdentityStore().getOrCreate();
     _messages = _loadMessages();
   }
 
@@ -176,13 +181,15 @@ class _ChatsPageState extends State<ChatsPage> {
 
   @override
   Widget build(BuildContext context) => PageFrame(
-        title: 'NEXO RED',
-        subtitle: 'Tu comunicación, conectada.',
+        title: 'Chats',
+        subtitle: 'Tus mensajes y conversaciones.',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _MyNexoCodeCard(identity: _identity),
+            const SizedBox(height: 14),
             const NoticeCard(),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
             Row(
               children: [
                 const Expanded(
@@ -243,6 +250,128 @@ class _ChatsPageState extends State<ChatsPage> {
             const Text(
               'Los sobres se conservan cifrados. El contenido no se muestra hasta integrar y verificar el cifrado de extremo a extremo.',
               style: TextStyle(fontSize: 12, color: Colors.blueGrey, height: 1.4),
+            ),
+          ],
+        ),
+      );
+}
+
+class _MyNexoCodeCard extends StatelessWidget {
+  const _MyNexoCodeCard({required this.identity});
+
+  final Future<DeviceIdentity> identity;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        elevation: 0,
+        color: const Color(0xFFE3F4F0),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FutureBuilder<DeviceIdentity>(
+            future: identity,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircularProgressIndicator(),
+                  title: Text('Creando tu código NEXO...'),
+                );
+              }
+              if (snapshot.hasError) {
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.error_outline_rounded),
+                  title: const Text('No se pudo generar tu código'),
+                  subtitle: Text(snapshot.error.toString()),
+                );
+              }
+              final device = snapshot.data!;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.qr_code_2_rounded, color: Color(0xFF087E70)),
+                      SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          'Tu código de NEXO RED',
+                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                        ),
+                      ),
+                      Chip(label: Text('Activo')),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    device.displayName,
+                    style: const TextStyle(color: Color(0xFF365B55)),
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    device.deviceId,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      letterSpacing: 0.3,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF174E45),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        await Clipboard.setData(
+                          ClipboardData(text: device.deviceId),
+                        );
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Tu código NEXO se copió.')),
+                        );
+                      },
+                      icon: const Icon(Icons.copy_rounded),
+                      label: const Text('Copiar mi código'),
+                    ),
+                  ),
+                  const Text(
+                    'Comparte este código con alguien para identificar tu dispositivo. Por ahora no es una cuenta verificada ni permite enviar mensajes por sí solo.',
+                    style: TextStyle(fontSize: 11, color: Color(0xFF365B55), height: 1.35),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+}
+
+class CallsPage extends StatelessWidget {
+  const CallsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const PageFrame(
+        title: 'Llamadas',
+        subtitle: 'Audio y videollamadas de NEXO RED.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            EmptyPanel(
+              icon: Icons.video_call_outlined,
+              title: 'Las llamadas están en desarrollo',
+              detail: 'Esta sección está preparada para el historial de llamadas y videollamadas. Todavía no hay un servicio de audio o vídeo conectado, así que no se pueden iniciar llamadas reales.',
+            ),
+            SizedBox(height: 14),
+            NetworkTile(
+              icon: Icons.call_rounded,
+              name: 'Llamadas de voz',
+              detail: 'Requieren señalización, conexión de audio y gestión de permisos.',
+            ),
+            NetworkTile(
+              icon: Icons.video_call_rounded,
+              name: 'Videollamadas',
+              detail: 'Requieren cámara, micrófono, señalización y transporte de vídeo.',
             ),
           ],
         ),
@@ -687,7 +816,7 @@ class SettingsPage extends StatelessWidget {
     SettingTile(icon: Icons.lock_outline, title: 'Privacidad y seguridad', detail: 'Cifrado y permisos pendientes'),
     SettingTile(icon: Icons.storage_outlined, title: 'Almacenamiento', detail: 'Archivos y datos locales'),
     SettingTile(icon: Icons.notifications_outlined, title: 'Notificaciones', detail: 'Preferencias de alertas'),
-    SettingTile(icon: Icons.info_outline, title: 'Acerca de NEXO RED', detail: 'Versión inicial 0.1.0'),
+    SettingTile(icon: Icons.info_outline, title: 'Acerca de NEXO RED', detail: 'Versión de desarrollo 0.2.0'),
   ]));
 }
 
