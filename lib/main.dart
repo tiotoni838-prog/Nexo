@@ -85,10 +85,20 @@ class _HomeShellState extends State<HomeShell> {
         ),
         Expanded(child: pages[selected]),
       ])),
+      appBar: wide ? null : AppBar(
+        title: Text(labels[selected]),
+        actions: [
+          IconButton(
+            tooltip: 'Ajustes',
+            onPressed: () => setState(() => selected = 5),
+            icon: const Icon(Icons.settings_rounded),
+          ),
+        ],
+      ),
       bottomNavigationBar: wide ? null : NavigationBar(
         selectedIndex: selected,
         onDestinationSelected: (v) => setState(() => selected = v),
-        destinations: List.generate(labels.length, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
+        destinations: List.generate(5, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
       ),
     );
   }
