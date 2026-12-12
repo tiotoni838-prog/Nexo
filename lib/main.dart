@@ -96,7 +96,7 @@ class _HomeShellState extends State<HomeShell> {
         ],
       ),
       bottomNavigationBar: wide ? null : NavigationBar(
-        selectedIndex: selected,
+        selectedIndex: selected < 5 ? selected : 0,
         onDestinationSelected: (v) => setState(() => selected = v),
         destinations: List.generate(5, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
       ),
