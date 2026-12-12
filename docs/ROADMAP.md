@@ -4,16 +4,17 @@
 - [x] Rama de desarrollo y README.
 - [x] Interfaz Flutter inicial.
 - [x] Contratos de dominio para mensajes cifrados y adaptadores de transporte.
+- [x] Sobre de mensaje versionado, serialización y límites de tamaño.
 - [x] Pruebas unitarias iniciales del modelo de mensajes.
 - [x] CI para análisis, pruebas y compilaciones Android, iOS, Windows, Linux, macOS y Web.
 - [ ] Obtener una ejecución CI completamente verde y corregir cualquier fallo.
 
 ## Fase 1 — Fundamentos locales
-- [ ] Identidad local por dispositivo.
+- [x] Identificador local persistente por instalación (no es autenticación).
 - [ ] Persistencia cifrada, migraciones y recuperación.
 - [x] Cola de salida persistente inicial y deduplicación por ID.
 - [ ] Expiración, límites de tamaño y recuperación transaccional.
-- [ ] Gestión de contactos y conversaciones.
+- [x] Agenda de contactos local básica; [ ] conversaciones sincronizadas.
 
 ## Fase 2 — Seguridad
 - [ ] Seleccionar protocolos criptográficos auditados.
