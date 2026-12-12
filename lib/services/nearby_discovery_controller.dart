@@ -1,5 +1,7 @@
 import 'package:nearby/nearby.dart';
 
+import '../storage/message_inbox_store.dart';
+import 'nearby_inbox_receiver.dart';
 import 'nearby_permission_gate.dart';
 
 /// Owns the user-visible lifecycle of local peer discovery and advertising.
@@ -13,7 +15,8 @@ class NearbyDiscoveryController {
     required String displayName,
     NearbyService? service,
     NearbyPermissionGate? permissionGate,
-  })  : _permissionGate = permissionGate ?? NearbyPermissionGate(),
+  })  : _localPeerId = localPeerId,
+        _permissionGate = permissionGate ?? NearbyPermissionGate(),
         _service = service ??
             NearbyService(
               localPeerId: localPeerId,
@@ -23,7 +26,12 @@ class NearbyDiscoveryController {
   static const serviceId = 'nexo-red';
 
   final NearbyService _service;
+  final String _localPeerId;
   final NearbyPermissionGate _permissionGate;
+  late final NearbyInboxReceiver _inboxReceiver = NearbyInboxReceiver(
+    service: _service,
+    inbox: MessageInboxStore(localDeviceId: _localPeerId),
+  );
 
   Stream<List<Peer>> get discoveredPeers => _service.discoveredPeersStream;
 
@@ -31,6 +39,8 @@ class NearbyDiscoveryController {
       _service.connectionRequestsStream;
 
   Stream<PeerConnectionStateUpdate> get peerStates => _service.peerStateStream;
+
+  Stream<InboxReceiveEvent> get inboxEvents => _inboxReceiver.events;
 
   List<Peer> get connectedPeers => _service.connectedPeers;
 
@@ -43,6 +53,7 @@ class NearbyDiscoveryController {
     if (!granted) {
       throw StateError('Bluetooth permission was not granted or this platform does not support Nearby.');
     }
+    _inboxReceiver.start();
     await _service.startAdvertising(
       options: const AdvertisingOptions(
         serviceId: serviceId,
@@ -68,9 +79,13 @@ class NearbyDiscoveryController {
       _service.rejectConnection(peerId, reason: 'User declined');
 
   Future<void> stop() async {
+    await _inboxReceiver.stop();
     await _service.stopDiscovery();
     await _service.stopAdvertising();
   }
 
-  Future<void> dispose() => _service.dispose();
+  Future<void> dispose() async {
+    await _inboxReceiver.dispose();
+    await _service.dispose();
+  }
 }
