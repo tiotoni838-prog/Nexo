@@ -1,6 +1,6 @@
 import '../domain/message.dart';
 import '../domain/transport.dart';
-import '../storage/message_queuestore.dart';
+import '../storage/message_queue_store.dart';
 
 /// Attempts to hand queued ciphertext to the first available transport.
 ///
