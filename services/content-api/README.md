@@ -54,7 +54,7 @@ Actualizaciones screen.
 ## Deploy
 
 1. Create a Cloudflare KV namespace and R2 bucket.
-2. Replace the KV namespace ID in `wrangler.toml`.
+2. Replace the KV namespace ID and R2 bucket name in `wrangler.toml`.
 3. Run `npx wrangler secret put ADMIN_TOKEN` and provide a long random secret.
 4. Run `npx wrangler deploy`.
 5. Set `NEXO_API_BASE_URL` in Flutter builds to the deployed Worker origin,
