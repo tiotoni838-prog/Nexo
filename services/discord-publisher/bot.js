@@ -2,6 +2,7 @@ import {
   Client,
   GatewayIntentBits,
   SlashCommandBuilder,
+  PermissionFlagsBits,
 } from 'discord.js';
 
 const required = ['DISCORD_TOKEN', 'NEXO_CONTENT_API', 'NEXO_ADMIN_TOKEN'];
@@ -93,6 +94,10 @@ client.once('ready', async () => {
 
 client.on('interactionCreate', async (interaction) => {
   if (!interaction.isChatInputCommand() || interaction.commandName !== 'nexo') return;
+  if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+    await interaction.reply({ content: 'Solo los administradores del servidor pueden publicar contenido oficial.', ephemeral: true });
+    return;
+  }
   await interaction.deferReply({ ephemeral: true });
   try {
     const group = interaction.options.getSubcommandGroup(true);
