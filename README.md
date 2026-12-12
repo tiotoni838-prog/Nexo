@@ -32,7 +32,7 @@ Consulta `docs/` para arquitectura, seguridad, compatibilidad, roadmap y desarro
 
 ## Desarrollo
 
-El cliente inicial usa Flutter. Consulta `docs/DEVELOPMENT.md` antes de compilar.
+El cliente inicial usa Flutter. Consulta `docs/DEVELOPMENT.md` antes de compilar. Para artefactos descargables y las limitaciones de firma de iOS, revisa `docs/RELEASES.md`.
 
 ## Licencia
 
