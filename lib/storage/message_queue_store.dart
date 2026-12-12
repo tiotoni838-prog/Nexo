@@ -38,6 +38,18 @@ class MessageQueueStore {
         .toList(growable: false);
   }
 
+  /// Returns messages that are waiting for a transport adapter.
+  Future<List<QueuedMessage>> getReadyToSend() async => (await getAll())
+      .where((entry) => entry.state == MessageDeliveryState.queuedLocally)
+      .toList(growable: false);
+
+  Future<QueuedMessage?> getById(String messageId) async {
+    for (final entry in await getAll()) {
+      if (entry.message.id == messageId) return entry;
+    }
+    return null;
+  }
+
   Future<void> enqueue(EncryptedMessage message) => _serialize(() async {
         final entries = await getAll();
         if (entries.any((entry) => entry.message.id == message.id)) return;
