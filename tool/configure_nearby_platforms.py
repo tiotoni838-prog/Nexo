@@ -81,7 +81,7 @@ def enable_ios_bluetooth_permission() -> None:
     if not path.exists():
         return
     source = path.read_text(encoding="utf-8")
-    marker = "    flutter_additional_ios_build_settings(target)\\n"
+    marker = "    flutter_additional_ios_build_settings(target)\n"
     if marker not in source or "PERMISSION_BLUETOOTH=1" in source:
         return
     block = marker + """    target.build_configurations.each do |config|
@@ -102,8 +102,8 @@ def apple_deployment_targets() -> None:
             continue
         source = path.read_text(encoding="utf-8")
         source = re.sub(
-            rf"({setting}\\s*=\\s*)[0-9.]+;",
-            rf"\\g<1>{minimum};",
+            rf"({setting}\s*=\s*)[0-9.]+;",
+            rf"\g<1>{minimum};",
             source,
         )
         path.write_text(source, encoding="utf-8")
