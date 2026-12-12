@@ -11,6 +11,7 @@ class NearbyDiscoveryController {
   Stream<List<dynamic>> get discoveredPeers => const Stream.empty();
   Stream<dynamic> get connectionRequests => const Stream.empty();
   Stream<dynamic> get peerStates => const Stream.empty();
+  Stream<dynamic> get inboxEvents => const Stream.empty();
 
   Future<void> start() async {
     throw UnsupportedError('Nearby Bluetooth/LAN is not supported on Web.');
