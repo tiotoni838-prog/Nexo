@@ -32,7 +32,7 @@ class OutboxDispatcher {
     var deferred = 0;
     var persistenceFailures = 0;
     try {
-      final pending = await _store.getReadyToSend();
+      final pending = await store.getReadyToSend();
       for (final entry in pending) {
         var handedOff = false;
         var persistenceFailedThisEntry = false;
@@ -50,7 +50,7 @@ class OutboxDispatcher {
           // Do not try another route after acceptance: doing so could create
           // duplicate deliveries if persisting this state temporarily fails.
           try {
-            await _store.setState(
+            await store.setState(
               entry.message.id,
               MessageDeliveryState.acceptedByTransport,
             );
