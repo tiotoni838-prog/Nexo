@@ -110,6 +110,8 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run typecheck
+      - name: Validate Python deployment scripts
+        run: python -m py_compile ../../tool/configure_android_signing.py ../../tool/render_content_api_config.py
 
   discord-publisher-check:
     name: Discord publisher syntax check

@@ -13,7 +13,7 @@ Los paquetes se publican como archivos separados en GitHub Releases. No descargu
 | Plataforma | Archivo |
 |---|---|
 | Android | [NEXO-RED-Android.apk](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/NEXO-RED-Android.apk) |
-| Windows 10/11 x64 | [NEXO-RED-Windows-Setup.exe](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/NEXO-RED-Windows-Setup.exe) |
+| Windows 10/11 x64 | [nexo-red-windows-setup.exe](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/nexo-red-windows-setup.exe) |
 | Linux Debian/Ubuntu x64 | [nexo-red-linux-amd64.deb](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/nexo-red-linux-amd64.deb) |
 | macOS | [nexo-red-macos.dmg](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/nexo-red-macos.dmg) |
 | Web | [nexo-red-web.zip](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/nexo-red-web.zip) |

@@ -117,7 +117,7 @@ jobs:
           DefaultDirName={autopf}\NEXO RED
           DefaultGroupName=NEXO RED
           OutputDir=.
-          OutputBaseFilename=NEXO-RED-Windows-Setup
+          OutputBaseFilename=nexo-red-windows-setup
           ArchitecturesInstallIn64BitMode=x64
           UninstallDisplayIcon={app}\nexo_red.exe
           [Tasks]
@@ -220,6 +220,26 @@ jobs:
           pattern: nexo-red-*
           path: release-assets
           merge-multiple: true
+      - name: Remove old archives and non-installable iOS bundles from public assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="nexo-red-latest"
+          for asset in \
+            app-release.apk \
+            nexo-red-ios-device-app.zip \
+            nexo-red-ios-simulator.zip \
+            nexo-red-windows.zip \
+            nexo-red-linux.tar.gz \
+            nexo-red-macos.zip; do
+            asset_id="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq ".assets[] | select(.name == \"$asset\") | .id" | head -n 1 || true)"
+            if [[ -n "$asset_id" ]]; then
+              gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}"
+              echo "Removed old public asset: $asset"
+            fi
+          done
       - name: Publish direct-download release assets
         uses: softprops/action-gh-release@v2
         with:

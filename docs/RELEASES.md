@@ -9,7 +9,7 @@ El workflow `.github/workflows/release-packages.yml` genera paquetes cuando hay 
 ## Paquetes publicados
 
 - **Android:** `NEXO-RED-Android.apk`, APK universal único.
-- **Windows:** `NEXO-RED-Windows-Setup.exe`, instalador con accesos directos y desinstalador. También se conserva ZIP portátil.
+- **Windows:** `nexo-red-windows-setup.exe`, instalador con accesos directos y desinstalador. También se conserva ZIP portátil.
 - **Linux:** `nexo-red-linux-amd64.deb` para Debian/Ubuntu x86-64. También se conserva TAR.GZ portátil.
 - **macOS:** `nexo-red-macos.dmg`. La aplicación todavía no está firmada/notarizada por Apple, por lo que Gatekeeper puede mostrar advertencias.
 - **Web:** `nexo-red-web.zip`, paquete del sitio estático que debe alojarse en un servidor web.
