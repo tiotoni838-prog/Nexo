@@ -4,7 +4,7 @@ NEXO RED es un proyecto de comunicación multiplataforma con arquitectura local-
 
 ## Estado actual
 
-Este repositorio comienza con una base de arquitectura y una aplicación Flutter inicial. La interfaz de arranque no implementa todavía mensajería real, cifrado de extremo a extremo, llamadas, transferencia multimedia ni transporte P2P. Ningún estado de entrega debe mostrarse como real hasta que exista confirmación verificable.
+Este repositorio comienza con una base de arquitectura y una aplicación Flutter inicial. La aplicación ya incluye identidad local de instalación, agenda local de contactos, cola de salida provisional y un formato versionado para sobres cifrados. Todavía no implementa envío real, cifrado de extremo a extremo, llamadas, transferencia multimedia ni transporte P2P. Ningún estado de entrega debe mostrarse como real hasta que exista confirmación verificable.
 
 ## Plataformas objetivo
 
