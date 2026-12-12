@@ -27,6 +27,33 @@ async function api(path, options = {}) {
   return body;
 }
 
+async function uploadNewsImage(attachment) {
+  if (!attachment) return null;
+  const downloaded = await fetch(attachment.url);
+  if (!downloaded.ok) throw new Error('Could not download the Discord image attachment.');
+  const contentType = downloaded.headers.get('content-type')?.split(';')[0] || '';
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+    throw new Error('The image must be JPEG, PNG or WebP.');
+  }
+  const bytes = await downloaded.arrayBuffer();
+  if (bytes.byteLength === 0 || bytes.byteLength > 5 * 1024 * 1024) {
+    throw new Error('The image must be 5 MB or smaller.');
+  }
+  const response = await fetch(apiBase + '/v1/admin/assets', {
+    method: 'POST',
+    headers: {
+      authorization: headers.authorization,
+      'content-type': contentType,
+    },
+    body: bytes,
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.error || 'Could not store news image.');
+  }
+  return result.imageUrl;
+}
+
 const command = new SlashCommandBuilder()
   .setName('nexo')
   .setDescription('Publica noticias y versiones oficiales de NEXO RED.')
@@ -73,6 +100,7 @@ client.on('interactionCreate', async (interaction) => {
 
     if (group === 'noticia' && sub === 'publicar') {
       const attachment = interaction.options.getAttachment('imagen');
+      const imageUrl = await uploadNewsImage(attachment);
       const scheduled = interaction.options.getString('publicar_en');
       const expiry = interaction.options.getString('expira_en');
       const result = await api('/v1/admin/news', {
@@ -81,7 +109,7 @@ client.on('interactionCreate', async (interaction) => {
           title: interaction.options.getString('titulo', true),
           body: interaction.options.getString('texto', true),
           category: interaction.options.getString('categoria') || 'Novedad',
-          imageUrl: attachment?.url || null,
+          imageUrl,
           actionUrl: interaction.options.getString('enlace') || null,
           publishedAt: scheduled || new Date().toISOString(),
           expiresAt: expiry || null,
