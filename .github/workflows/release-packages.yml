@@ -267,6 +267,36 @@ jobs:
             
             iPhone/iPad: la compilación actual no se distribuye como instalador porque requiere firma y perfil de Apple. No instales los archivos internos de iOS en un dispositivo físico.
           files: release-assets/**/*
+      - name: Add machine-readable version metadata to the public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="nexo-red-latest"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then TAG="${GITHUB_REF_NAME}"; fi
+          VERSION_LINE="$(sed -n 's/^version: //p' pubspec.yaml | head -n 1)"
+          VERSION="${VERSION_LINE%%+*}"
+          BUILD="${VERSION_LINE##*+}"
+          if [[ -z "$VERSION" || -z "$BUILD" ]]; then
+            echo "::error::Could not read app version/build from pubspec.yaml."
+            exit 1
+          fi
+          cat > release-notes.md <<EOF
+          ## Descargas de NEXO RED
+
+          - Android: [NEXO-RED-Android.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/NEXO-RED-Android.apk).
+          - Windows: [nexo-red-windows-setup.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/nexo-red-windows-setup.exe).
+          - Linux: [nexo-red-linux-amd64.deb](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/nexo-red-linux-amd64.deb).
+          - macOS: [nexo-red-macos.dmg](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/nexo-red-macos.dmg).
+          - Web: [nexo-red-web.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/nexo-red-web.zip).
+
+          iPhone/iPad: la aplicación todavía no se distribuye como instalador público porque requiere firma y perfil de Apple.
+
+          NEXO_RED_VERSION=${VERSION}
+          NEXO_RED_BUILD=${BUILD}
+          EOF
+          gh release edit "$TAG" --notes-file release-notes.md
       - name: Publish update manifests after the public release
         if: ${{ vars.NEXO_API_BASE_URL != '' }}
         env:

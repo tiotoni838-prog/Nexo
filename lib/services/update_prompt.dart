@@ -10,7 +10,7 @@ import 'app_content_service.dart';
 Future<void> checkForOptionalUpdate(BuildContext context) async {
   final service = AppContentService();
   try {
-    if (!service.isConfigured || !context.mounted) return;
+    if (!context.mounted) return;
     final info = await PackageInfo.fromPlatform();
     final release = await service.fetchLatestRelease(
       platform: nexoPlatformName(defaultTargetPlatform),
