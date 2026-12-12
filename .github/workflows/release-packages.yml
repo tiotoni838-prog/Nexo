@@ -45,8 +45,8 @@ jobs:
       - run: flutter pub get
       - name: Build iOS device app without signing
         run: flutter build ios --release --no-codesign
-      - name: Archive unsigned iOS device app
-        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app nexo-red-ios-device-unsigned.zip
+      - name: Build unsigned IPA for iPhone and iPad
+        run: flutter build ipa --release --no-codesign
       - name: Build iOS simulator app
         run: flutter build ios --simulator --release
       - name: Archive simulator app
@@ -55,7 +55,7 @@ jobs:
         with:
           name: nexo-red-ios-unsigned-and-simulator
           path: |
-            nexo-red-ios-device-unsigned.zip
+            build/ios/ipa/*.ipa
             nexo-red-ios-simulator.zip
           if-no-files-found: error
           retention-days: 30
@@ -93,7 +93,10 @@ jobs:
         run: tar -czf nexo-red-linux.tar.gz -C build/linux/x64/release bundle
       - name: Package macOS app
         if: matrix.target == 'macos'
-        run: ditto -c -k --sequesterRsrc --keepParent build/macos/Build/Products/Release/nexo_red.app nexo-red-macos.zip
+        run: |
+          APP_PATH="$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" nexo-red-macos.zip
       - uses: actions/upload-artifact@v4
         with:
           name: nexo-red-${{ matrix.target }}
