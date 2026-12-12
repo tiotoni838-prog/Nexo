@@ -6,7 +6,7 @@ import '../storage/message_inbox_store.dart';
 
 class InboxReceiveEvent {
   const InboxReceiveEvent({
-    required this.result,
+    this.result,
     this.error,
   });
 
@@ -43,10 +43,14 @@ class NearbyInboxReceiver {
           encodedEnvelope: payload.bytes!,
           transportPeerId: 'nearby-session-unverified',
         );
-        _events.add(InboxReceiveEvent(
-          result: result,
-        ));
+        if (_events.isClosed) return;
+        _events.add(InboxReceiveEvent(result: result));
       } catch (error) {
+        if (_events.isClosed) return;
+        _events.add(InboxReceiveEvent(error: error));
+      }
+    }, onError: (Object error, StackTrace stackTrace) {
+      if (!_events.isClosed) {
         _events.add(InboxReceiveEvent(error: error));
       }
     });
