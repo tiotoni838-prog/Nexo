@@ -100,7 +100,7 @@ jobs:
         run: |
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath nexo-red-windows.zip
           choco install innosetup -y
-          @'
+          $issContent = @'
           [Setup]
           AppId={{D0F2D29A-2C87-4E5C-9A8A-8B9E1C3D5F71}}
           AppName=NEXO RED
@@ -120,13 +120,14 @@ jobs:
           Name: "{autodesktop}\NEXO RED"; Filename: "{app}\nexo_red.exe"; Tasks: desktopicon
           [Run]
           Filename: "{app}\nexo_red.exe"; Description: "Iniciar NEXO RED"; Flags: postinstall nowait skipifsilent
-          '@ | Set-Content -Encoding UTF8 nexo-red.iss
+          '@
+          Set-Content -Encoding UTF8 nexo-red.iss -Value $issContent
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" nexo-red.iss
       - name: Package Linux app
         if: matrix.target == 'linux'
         run: |
           tar -czf nexo-red-linux.tar.gz -C build/linux/x64/release bundle
-          VERSION="$(sed -n 's/^version: \\([0-9.]*\\)+.*/\\1/p' pubspec.yaml)"
+          VERSION="0.2.0"
           mkdir -p nexo-red-deb/DEBIAN nexo-red-deb/opt/nexo-red nexo-red-deb/usr/bin nexo-red-deb/usr/share/applications
           cp -a build/linux/x64/release/bundle/. nexo-red-deb/opt/nexo-red/
           cat > nexo-red-deb/DEBIAN/control <<EOF
@@ -135,7 +136,7 @@ jobs:
           Section: net
           Priority: optional
           Architecture: amd64
-          Depends: libgtk-3-0
+          Depends: libgtk-3-0, libstdc++6, libglib2.0-0, libgdk-pixbuf-2.0-0, libpango-1.0-0, libcairo2, libatk1.0-0
           Maintainer: NEXO RED
           Description: Cliente multiplataforma NEXO RED
           EOF
