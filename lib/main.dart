@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:nearby/nearby.dart';
 
 import 'domain/contact.dart';
 import 'domain/device_identity.dart';
 import 'storage/contact_store.dart';
 import 'storage/device_identity_store.dart';
-import 'services/nearby_discovery_controller.dart';
+import 'services/nearby_discovery_controller_stub.dart'
+    if (dart.library.io) 'services/nearby_discovery_controller.dart' as nearby_platform;
 
 void main() => runApp(const NexoRedApp());
 
@@ -268,7 +268,7 @@ class NetworkPage extends StatefulWidget {
 }
 
 class _NetworkPageState extends State<NetworkPage> {
-  NearbyDiscoveryController? _controller;
+  nearby_platform.NearbyDiscoveryController? _controller;
   StreamSubscription<dynamic>? _peerSubscription;
   StreamSubscription<dynamic>? _requestSubscription;
   StreamSubscription<dynamic>? _stateSubscription;
@@ -286,7 +286,7 @@ class _NetworkPageState extends State<NetworkPage> {
   Future<void> _initialize() async {
     try {
       final identity = await DeviceIdentityStore().getOrCreate();
-      final controller = NearbyDiscoveryController(
+      final controller = nearby_platform.NearbyDiscoveryController(
         localPeerId: identity.deviceId,
         displayName: identity.displayName,
       );
