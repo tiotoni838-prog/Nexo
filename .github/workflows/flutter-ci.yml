@@ -20,6 +20,7 @@ jobs:
           channel: stable
       - name: Generate platform scaffolding
         run: flutter create --platforms=android,ios,web,windows,linux,macos .
+        run: python tool/configure_nearby_platforms.py
       - name: Install dependencies
         run: flutter pub get
       - name: Format Dart sources
@@ -37,6 +38,7 @@ jobs:
         with:
           channel: stable
       - run: flutter create --platforms=android .
+      - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
       - run: flutter build apk --debug
 
@@ -48,6 +50,7 @@ jobs:
         with:
           channel: stable
       - run: flutter create --platforms=ios .
+      - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
       - run: flutter build ios --no-codesign
 
@@ -71,6 +74,7 @@ jobs:
         if: matrix.target == 'linux'
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev
       - run: flutter create --platforms=${{ matrix.target }} .
+      - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
       - run: flutter build ${{ matrix.target }}
 
@@ -82,5 +86,6 @@ jobs:
         with:
           channel: stable
       - run: flutter create --platforms=web .
+      - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
       - run: flutter build web --release
