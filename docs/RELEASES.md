@@ -9,7 +9,7 @@ manualmente desde GitHub Actions.
 Cuando finaliza correctamente, publica artefactos descargables en la ejecución:
 
 - Android: APK release dividido por ABI (arm64-v8a, armeabi-v7a y x86_64).
-- iOS dispositivo: paquete .app sin firma, archivado en ZIP.
+- iOS dispositivo: IPA sin firma para la configuración universal de iPhone/iPad.
 - iOS simulador: paquete .app para simulador, archivado en ZIP.
 - Windows: carpeta de distribución comprimida en ZIP.
 - Linux: bundle de distribución en TAR.GZ.
