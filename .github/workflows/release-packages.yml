@@ -25,6 +25,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Install Android API 37 platform
+        run: yes | sdkmanager "platforms;android-37"
       - run: flutter create --platforms=android .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
