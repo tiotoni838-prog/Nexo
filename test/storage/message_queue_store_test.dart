@@ -57,6 +57,24 @@ void main() {
     expect((await store.getAll()).single.state, MessageDeliveryState.queuedLocally);
   });
 
+
+  test('exposes only locally queued messages to transport workers', () async {
+    final store = MessageQueueStore();
+    await store.enqueue(message('m-1'));
+    await store.enqueue(message('m-2'));
+    await store.setState('m-2', MessageDeliveryState.acceptedByTransport);
+
+    final ready = await store.getReadyToSend();
+    expect(ready.map((entry) => entry.message.id), ['m-1']);
+  });
+
+  test('looks up a message by its stable id', () async {
+    final store = MessageQueueStore();
+    await store.enqueue(message('m-1'));
+    expect((await store.getById('m-1'))?.message.id, 'm-1');
+    expect(await store.getById('missing'), isNull);
+  });
+
   test('removes a message from the outbox', () async {
     final store = MessageQueueStore();
     await store.enqueue(message('m-1'));
