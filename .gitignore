@@ -8,3 +8,12 @@ build/
 .vscode/
 *.iml
 .DS_Store
+
+# Node.js services and local secrets
+node_modules/
+.env
+.env.*
+!.env.example
+.wrangler/
+dist/
+*.log
