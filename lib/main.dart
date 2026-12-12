@@ -272,6 +272,7 @@ class _NetworkPageState extends State<NetworkPage> {
   StreamSubscription<dynamic>? _peerSubscription;
   StreamSubscription<dynamic>? _requestSubscription;
   StreamSubscription<dynamic>? _stateSubscription;
+  StreamSubscription<dynamic>? _inboxSubscription;
   List<dynamic> _peers = [];
   final Map<String, String?> _pendingPins = {};
   String _status = 'Preparando identidad del dispositivo...';
@@ -297,6 +298,20 @@ class _NetworkPageState extends State<NetworkPage> {
       _requestSubscription = controller.connectionRequests.listen(
         _showIncomingRequest,
       );
+      _inboxSubscription = controller.inboxEvents.listen((event) {
+        if (!mounted) return;
+        setState(() {
+          if (event.error != null) {
+            _status = 'Se recibió un paquete cercano no válido; no se guardó.';
+          } else if (event.result?.name == 'inserted') {
+            _status = 'Se guardó un sobre cifrado recibido. El remitente aún no está verificado.';
+          } else if (event.result?.name == 'duplicate') {
+            _status = 'Se ignoró un sobre repetido.';
+          } else if (event.result?.name == 'wrongRecipient') {
+            _status = 'Se ignoró un sobre dirigido a otro dispositivo.';
+          }
+        });
+      });
       _stateSubscription = controller.peerStates.listen((update) {
         if (!mounted) return;
         setState(() {
@@ -410,6 +425,7 @@ class _NetworkPageState extends State<NetworkPage> {
     _peerSubscription?.cancel();
     _requestSubscription?.cancel();
     _stateSubscription?.cancel();
+    _inboxSubscription?.cancel();
     final controller = _controller;
     if (controller != null) unawaited(controller.dispose());
     super.dispose();
