@@ -7,12 +7,10 @@ import '../storage/message_inbox_store.dart';
 class InboxReceiveEvent {
   const InboxReceiveEvent({
     required this.result,
-    this.messageId,
     this.error,
   });
 
   final InboxInsertResult? result;
-  final String? messageId;
   final Object? error;
 }
 
@@ -47,18 +45,11 @@ class NearbyInboxReceiver {
         );
         _events.add(InboxReceiveEvent(
           result: result,
-          messageId: _messageIdFromBytes(payload.bytes!),
         ));
       } catch (error) {
         _events.add(InboxReceiveEvent(error: error));
       }
     });
-  }
-
-  String? _messageIdFromBytes(List<int> bytes) {
-    // The store performs strict envelope decoding and validation. This helper
-    // is intentionally omitted to avoid parsing untrusted input twice.
-    return null;
   }
 
   Future<void> stop() async {
