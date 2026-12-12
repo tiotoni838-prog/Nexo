@@ -27,7 +27,7 @@ class MessageQueueStore {
   Future<List<QueuedMessage>> getAll() async {
     final prefs = await _prefs;
     final raw = prefs.getString(_storageKey);
-    if (raw == null || raw.isEmpty) return const [];
+    if (raw == null || raw.isEmpty) return <QueuedMessage>[];
     final decoded = jsonDecode(raw);
     if (decoded is! List) {
       throw const FormatException('Outbox data must be a JSON list.');
