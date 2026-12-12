@@ -20,6 +20,7 @@ jobs:
           channel: stable
       - name: Generate platform scaffolding
         run: flutter create --platforms=android,ios,web,windows,linux,macos .
+      - name: Configure native Nearby permissions
         run: python tool/configure_nearby_platforms.py
       - name: Install dependencies
         run: flutter pub get
