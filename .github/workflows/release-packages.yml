@@ -220,6 +220,7 @@ jobs:
     needs: [android, ios, desktop, web]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download all platform artifacts
         uses: actions/download-artifact@v4
         with:

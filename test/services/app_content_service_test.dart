@@ -79,10 +79,10 @@ void main() {
     final client = MockClient((request) async {
       expect(request.url.toString(),
           'https://api.github.com/repos/tiotoni838-prog/Nexo/releases/tags/nexo-red-latest');
-      expect(request.headers['User-Agent'], 'NEXO-RED-App');
+      expect(request.headers['user-agent'], 'NEXO-RED-App');
       return http.Response(
         jsonEncode({
-          'body': 'Descarga NEXO RED.\\nNEXO_RED_VERSION=0.3.0\\nNEXO_RED_BUILD=3',
+          'body': 'Descarga NEXO RED.\nNEXO_RED_VERSION=0.3.0\nNEXO_RED_BUILD=3',
           'published_at': '2026-12-12T22:00:00Z',
           'assets': [
             {
