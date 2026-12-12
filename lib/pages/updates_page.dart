@@ -22,6 +22,9 @@ class _UpdatesPageState extends State<UpdatesPage> {
   void initState() {
     super.initState();
     _current = PackageInfo.fromPlatform();
+    _latest = _service.fetchLatestRelease(
+      platform: nexoPlatformName(defaultTargetPlatform),
+    );
   }
 
   @override
@@ -85,10 +88,15 @@ class _UpdatesPageState extends State<UpdatesPage> {
             ),
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: _check,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Buscar la última versión'),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton.icon(
+                onPressed: _check,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Comprobar de nuevo'),
+              ),
+            ],
           ),
           if (_latest != null)
             FutureBuilder<AppRelease?>(
