@@ -30,11 +30,11 @@ jobs:
       - run: flutter create --platforms=android .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build apk --release --split-per-abi --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
+      - run: flutter build apk --release --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
       - uses: actions/upload-artifact@v4
         with:
-          name: nexo-red-android-apks
-          path: build/app/outputs/flutter-apk/*.apk
+          name: nexo-red-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -137,8 +137,8 @@ jobs:
           retention-days: 30
 
   publish-release:
-    name: Publish permanent GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    name: Publish direct-download GitHub Release
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     needs: [android, ios, desktop, web]
     runs-on: ubuntu-latest
     steps:
@@ -148,8 +148,14 @@ jobs:
           pattern: nexo-red-*
           path: release-assets
           merge-multiple: true
-      - name: Publish release assets
+      - name: Publish direct-download release assets
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'nexo-red-latest' }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('NEXO RED {0}', github.ref_name) || 'NEXO RED - Última compilación' }}
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
+          make_latest: ${{ startsWith(github.ref, 'refs/tags/') && 'true' || 'false' }}
+          overwrite_files: true
           generate_release_notes: true
           files: release-assets/**/*
