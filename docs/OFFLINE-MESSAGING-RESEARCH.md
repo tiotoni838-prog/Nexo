@@ -143,3 +143,10 @@ El paquete Nearby no soporta Web para BLE/broadcast. La compilación web debe
 mantener este adaptador fuera del grafo de imports de la plataforma web mediante
 imports condicionales y un stub que informe transporte no disponible. La
 disponibilidad real debe probarse con dispositivos físicos de cada plataforma.
+
+La aplicación también incluye una puerta de permisos en tiempo de ejecución:
+Android 12+ solicita Bluetooth Scan/Connect/Advertise; Android anterior solicita
+ubicación mientras se usa (requisito del sistema para el escaneo BLE antiguo);
+iOS solicita el permiso Bluetooth. En escritorio se respetan los permisos y
+entitlements administrados por el sistema. La configuración nativa se aplica
+durante los workflows mediante `tool/configure_nearby_platforms.py`.
