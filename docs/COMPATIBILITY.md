@@ -9,8 +9,8 @@ TCP/mDNS en LAN y BLE GATT, con estrategia híbrida. La biblioteca declara
 soporte de sesiones para Android, iOS, macOS, Windows y Linux.
 
 - Android: BLE central/periférico y sesiones LAN; requiere permisos Bluetooth
-  de ejecución y permisos locales del sistema. Android 17/API 37 también requiere
-  solicitar ACCESS_LOCAL_NETWORK en tiempo de ejecución.
+  de ejecución y permisos locales del sistema. La solicitud nativa
+  ACCESS_LOCAL_NETWORK se incorporará junto con la migración a targetSdk 37.
 - iPhone/iPad: BLE y LAN; la publicidad BLE y ciertas tareas en segundo plano
   tienen límites de iOS.
 - Windows: BLE y LAN, sujeto al adaptador Bluetooth y permisos del sistema.
