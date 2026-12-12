@@ -35,7 +35,7 @@ class NearbySessionTransport implements TransportAdapter {
 
   @override
   Future<TransportSendResult> send(EncryptedMessage message) async {
-    if (_peerId.trim().isEmpty) {
+    if (peerId.trim().isEmpty) {
       return const TransportSendResult(
         accepted: false,
         failureCode: 'missing_peer_id',
@@ -44,7 +44,7 @@ class NearbySessionTransport implements TransportAdapter {
 
     final payload = MessageEnvelope.fromMessage(message).encode();
     try {
-      await service.sendBytes(_peerId, Uint8List.fromList(payload));
+      await service.sendBytes(peerId, Uint8List.fromList(payload));
       // Nearby's sendBytes completion means the local session accepted the
       // payload; it is not an authenticated application-level delivery ACK.
       return const TransportSendResult(accepted: true);
@@ -58,6 +58,6 @@ class NearbySessionTransport implements TransportAdapter {
 
   @override
   Future<void> close() async {
-    await _service.disconnectPeer(_peerId);
+    await service.disconnectPeer(peerId);
   }
 }
