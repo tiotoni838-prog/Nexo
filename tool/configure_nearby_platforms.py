@@ -75,6 +75,23 @@ def update_plist(path: Path, *, macos: bool = False) -> None:
 
 
 
+
+def enable_ios_bluetooth_permission() -> None:
+    path = ROOT / "ios/Podfile"
+    if not path.exists():
+        return
+    source = path.read_text(encoding="utf-8")
+    marker = "    flutter_additional_ios_build_settings(target)\\n"
+    if marker not in source or "PERMISSION_BLUETOOTH=1" in source:
+        return
+    block = marker + """    target.build_configurations.each do |config|
+      definitions = config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
+      definitions << 'PERMISSION_BLUETOOTH=1' unless definitions.include?('PERMISSION_BLUETOOTH=1')
+    end
+"""
+    path.write_text(source.replace(marker, block), encoding="utf-8")
+
+
 def apple_deployment_targets() -> None:
     targets = (
         (ROOT / "ios/Runner.xcodeproj/project.pbxproj", "IPHONEOS_DEPLOYMENT_TARGET", "13.0"),
@@ -109,6 +126,7 @@ def macos_entitlements() -> None:
 if __name__ == "__main__":
     android_manifest()
     update_plist(ROOT / "ios/Runner/Info.plist")
+    enable_ios_bluetooth_permission()
     update_plist(ROOT / "macos/Runner/Info.plist", macos=True)
     apple_deployment_targets()
     macos_entitlements()
