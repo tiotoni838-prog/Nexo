@@ -1101,7 +1101,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Fondo ' + NexoAppearance.wallpapers[selected].name + ' aplicado.',
+              'Fondo ${NexoAppearance.wallpapers[selected].name} aplicado.',
             ),
           ),
         );
@@ -1131,7 +1131,7 @@ class _SettingsPageState extends State<SettingsPage> {
             SettingTile(
               icon: Icons.wallpaper_rounded,
               title: 'Fondo de pantalla',
-              detail: 'Actual: ' + NexoAppearance.current.name,
+              detail: 'Actual: ${NexoAppearance.current.name}',
               onTap: _chooseWallpaper,
             ),
             const SettingTile(
