@@ -5,7 +5,9 @@
 El workflow `.github/workflows/release-packages.yml` se ejecuta al publicar
 una etiqueta `v*` o al lanzarlo manualmente desde GitHub Actions. El CI normal
 se ejecuta en cada cambio de la rama de desarrollo; el empaquetado completo se
-reserva para versiones o ejecuciones manuales.
+reserva para versiones o ejecuciones manuales. Cuando se ejecuta con una
+etiqueta `v*` y todas las plataformas compilan, el workflow crea además un
+GitHub Release permanente con los artefactos descargables.
 
 Cuando finaliza correctamente, publica artefactos descargables en la ejecución:
 
