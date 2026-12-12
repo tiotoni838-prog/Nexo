@@ -13,10 +13,9 @@ prepublicación pública **NEXO RED - Última compilación**, con etiqueta
 por lo que el usuario no tiene que extraer un ZIP para instalarlo.
 
 - Android: APK universal de 32/64 bits ARM y x86-64 en un solo archivo. El mínimo configurado es Android 10 (API 29).
-- Windows: paquete ZIP de la aplicación; todavía no es un instalador MSI/EXE.
-- Linux: paquete TAR.GZ; todavía no es un instalador DEB/AppImage.
-- macOS: aplicación .app dentro de ZIP; requiere extraerla y puede requerir
-  autorización de Gatekeeper.
+- Windows: instalador `.exe` con accesos directos y desinstalador; se conserva también el ZIP portátil.
+- Linux: paquete `.deb` para distribuciones Debian/Ubuntu x86-64, además del TAR.GZ portátil.
+- macOS: imagen `.dmg` con la aplicación y acceso a Aplicaciones; también se conserva el ZIP. La app no está firmada/notarizada por Apple y Gatekeeper puede mostrar advertencias.
 - Web: paquete ZIP del sitio estático; debe desplegarse en un servidor web.
 - iOS: archivo de compilación sin firma y paquete de simulador; no es un IPA
   instalable en un iPhone físico.
