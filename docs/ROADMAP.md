@@ -28,8 +28,11 @@
 - [ ] Reintentos, control de duplicados y conflictos.
 
 ## Fase 4 — Comunicación sin Internet
-- [ ] Adaptador de proximidad para Android.
-- [ ] Evaluar y probar APIs compatibles para iOS y escritorio.
+- [x] Adaptador Nearby inicial para sesiones BLE/LAN en Android, iOS, Windows, Linux y macOS.
+- [x] Descubrimiento híbrido, PIN/SAS, aprobación entrante y permisos Bluetooth.
+- [x] Recepción de sobres cifrados con validación de destinatario y deduplicación local.
+- [ ] Integrar recepción en conversaciones y añadir identidad criptográfica E2E.
+- [ ] Pruebas físicas e interoperabilidad documentada en todos los sistemas.
 - [ ] Nodos voluntarios store-and-forward.
 - [ ] Pruebas reales entre dispositivos y distancias documentadas.
 
