@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:nearby/nearby.dart';
 
 import 'domain/contact.dart';
 import 'domain/device_identity.dart';
 import 'storage/contact_store.dart';
 import 'storage/device_identity_store.dart';
+import 'services/nearby_discovery_controller.dart';
 
 void main() => runApp(const NexoRedApp());
 
@@ -256,16 +260,242 @@ class _ContactsPageState extends State<ContactsPage> {
       );
 }
 
-class NetworkPage extends StatelessWidget {
+class NetworkPage extends StatefulWidget {
   const NetworkPage({super.key});
+
   @override
-  Widget build(BuildContext context) => const PageFrame(title: 'Red NEXO', subtitle: 'Conexiones y rutas disponibles.', child: Column(children: [
-    NetworkTile(icon: Icons.wifi_rounded, name: 'Internet', detail: 'Preparado para integración'),
-    NetworkTile(icon: Icons.bluetooth_rounded, name: 'Bluetooth', detail: 'No conectado'),
-    NetworkTile(icon: Icons.hub_rounded, name: 'Nodos cercanos', detail: 'Función planificada'),
-    SizedBox(height: 16),
-    NoticeCard(),
-  ]));
+  State<NetworkPage> createState() => _NetworkPageState();
+}
+
+class _NetworkPageState extends State<NetworkPage> {
+  NearbyDiscoveryController? _controller;
+  StreamSubscription<dynamic>? _peerSubscription;
+  StreamSubscription<dynamic>? _requestSubscription;
+  StreamSubscription<dynamic>? _stateSubscription;
+  List<dynamic> _peers = [];
+  final Map<String, String?> _pendingPins = {};
+  String _status = 'Preparando identidad del dispositivo...';
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    try {
+      final identity = await DeviceIdentityStore().getOrCreate();
+      final controller = NearbyDiscoveryController(
+        localPeerId: identity.deviceId,
+        displayName: identity.displayName,
+      );
+      _controller = controller;
+      _peerSubscription = controller.discoveredPeers.listen((peers) {
+        if (mounted) setState(() => _peers = peers);
+      });
+      _requestSubscription = controller.connectionRequests.listen(
+        _showIncomingRequest,
+      );
+      _stateSubscription = controller.peerStates.listen((update) {
+        if (!mounted) return;
+        setState(() {
+          if (update.state.name == 'authenticating') {
+            _pendingPins[update.peer.id] = update.sasPin;
+            _status = 'Verifica el PIN con el otro dispositivo.';
+          } else if (update.state.name == 'connected') {
+            _pendingPins.remove(update.peer.id);
+            _status = 'Sesión cercana conectada con ${update.peer.displayName}.';
+          } else if (update.state.name == 'disconnected') {
+            _pendingPins.remove(update.peer.id);
+            _status = 'La sesión cercana se desconectó.';
+          }
+        });
+      });
+      if (mounted) setState(() => _status = 'Listo para buscar dispositivos cercanos.');
+    } catch (error) {
+      if (mounted) setState(() => _status = 'No se pudo preparar la red: $error');
+    }
+  }
+
+  Future<void> _startNearby() async {
+    final controller = _controller;
+    if (controller == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _status = 'Solicitando permisos y buscando dispositivos...';
+    });
+    try {
+      await controller.start();
+      if (mounted) setState(() => _status = 'Anunciando NEXO RED y buscando conexiones Bluetooth/Wi-Fi local.');
+    } catch (error) {
+      if (mounted) setState(() => _status = 'No se pudo iniciar la conexión cercana: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _stopNearby() async {
+    final controller = _controller;
+    if (controller == null) return;
+    try {
+      await controller.stop();
+      if (mounted) setState(() => _status = 'Búsqueda y anuncio detenidos.');
+    } catch (error) {
+      if (mounted) setState(() => _status = 'Error al detener la búsqueda: $error');
+    }
+  }
+
+  Future<void> _connect(dynamic peer) async {
+    final controller = _controller;
+    if (controller == null) return;
+    setState(() => _status = 'Solicitando conexión con ${peer.displayName}...');
+    try {
+      final connected = await controller.connect(peer);
+      if (mounted && !connected) {
+        setState(() => _status = 'La conexión fue rechazada o expiró.');
+      }
+    } catch (error) {
+      if (mounted) setState(() => _status = 'No se pudo conectar: $error');
+    }
+  }
+
+  Future<void> _showIncomingRequest(dynamic request) async {
+    if (!mounted) return;
+    final controller = _controller;
+    if (controller == null) return;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Solicitud de conexión cercana'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Dispositivo: ${request.peer.displayName}'),
+            const SizedBox(height: 12),
+            const Text('Compara este PIN con el que aparece en el otro dispositivo.'),
+            const SizedBox(height: 12),
+            Center(
+              child: SelectableText(
+                request.authenticationPin,
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, letterSpacing: 4),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Rechazar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('PIN coincide, aceptar'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (accepted == true) {
+      await controller.acceptConnection(request.peer.id);
+    } else {
+      await controller.rejectConnection(request.peer.id);
+    }
+  }
+
+  @override
+  void dispose() {
+    _peerSubscription?.cancel();
+    _requestSubscription?.cancel();
+    _stateSubscription?.cancel();
+    final controller = _controller;
+    if (controller != null) unawaited(controller.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PageFrame(
+        title: 'Red NEXO',
+        subtitle: 'Conecta dispositivos cercanos incluso sin Internet.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Card(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.bluetooth_searching_rounded, color: Color(0xFF4268F5)),
+                        SizedBox(width: 10),
+                        Expanded(child: Text('Conexión cercana', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(_status, style: const TextStyle(color: Colors.blueGrey, height: 1.4)),
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      onPressed: _busy || _controller == null ? null : _startNearby,
+                      icon: _busy
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.radar_rounded),
+                      label: const Text('Buscar y anunciar NEXO RED'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _controller == null ? null : _stopNearby,
+                      icon: const Icon(Icons.stop_circle_outlined),
+                      label: const Text('Detener búsqueda'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('Dispositivos encontrados (${_peers.length})', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            if (_peers.isEmpty)
+              const EmptyPanel(
+                icon: Icons.devices_other_rounded,
+                title: 'No hay dispositivos todavía',
+                detail: 'Activa la búsqueda en ambos dispositivos. Deben estar cerca o compartir una red local.',
+              )
+            else
+              ..._peers.map((peer) => Card(
+                    color: Colors.white,
+                    child: ListTile(
+                      leading: const CircleAvatar(child: Icon(Icons.devices_rounded)),
+                      title: Text(peer.displayName),
+                      subtitle: Text('Detectado por ${peer.discoveredVia.name}'),
+                      trailing: FilledButton(
+                        onPressed: () => _connect(peer),
+                        child: const Text('Conectar'),
+                      ),
+                    ),
+                  )),
+            if (_pendingPins.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              const Text('Verificación de conexión', style: TextStyle(fontWeight: FontWeight.bold)),
+              ..._pendingPins.entries.map((entry) => ListTile(
+                    leading: const Icon(Icons.verified_user_outlined),
+                    title: Text('PIN: ${entry.value ?? 'Negociando...'}'),
+                    subtitle: const Text('Compara el PIN en ambos dispositivos antes de aceptar.'),
+                  )),
+            ],
+            const SizedBox(height: 16),
+            const NoticeCard(),
+            const SizedBox(height: 8),
+            const Text(
+              'La conexión cercana transporta datos entre dispositivos. El cifrado de extremo a extremo de NEXO RED y la identidad criptográfica aún deben añadirse antes de usarla para conversaciones privadas.',
+              style: TextStyle(fontSize: 12, color: Colors.blueGrey, height: 1.4),
+            ),
+          ],
+        ),
+      );
 }
 
 class SettingsPage extends StatelessWidget {
