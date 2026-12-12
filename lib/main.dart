@@ -37,8 +37,10 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int selected = 0;
+  Timer? _updateTimer;
+  bool _checkingUpdate = false;
   static const pages = [
     ChatsPage(),
     ContactsPage(),
@@ -67,9 +69,36 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      checkForOptionalUpdate(context);
-    });
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
+    _updateTimer = Timer.periodic(
+      const Duration(hours: 1),
+      (_) => _checkForUpdates(),
+    );
+  }
+
+  Future<void> _checkForUpdates() async {
+    if (_checkingUpdate || !mounted) return;
+    _checkingUpdate = true;
+    try {
+      await checkForOptionalUpdate(context);
+    } finally {
+      _checkingUpdate = false;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkForUpdates();
+    }
+  }
+
+  @override
+  void dispose() {
+    _updateTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override
