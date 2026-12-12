@@ -1,0 +1,163 @@
+export interface Env {
+  NEWS: KVNamespace;
+  ADMIN_TOKEN: string;
+}
+
+const json = (value: unknown, status = 200) =>
+  new Response(JSON.stringify(value), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=30",
+      "access-control-allow-origin": "*",
+    },
+  });
+
+const text = (value: unknown, max: number) =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= max;
+
+const validHttpsUrl = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return true;
+  if (typeof value !== "string") return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+async function authorized(request: Request, env: Env): Promise<boolean> {
+  const supplied = request.headers.get("authorization") ?? "";
+  const expected = "Bearer " + env.ADMIN_TOKEN;
+  if (!env.ADMIN_TOKEN || supplied.length !== expected.length) return false;
+  const a = new TextEncoder().encode(supplied);
+  const b = new TextEncoder().encode(expected);
+  let mismatch = 0;
+  for (let i = 0; i < a.length; i++) mismatch |= a[i] ^ b[i];
+  return mismatch === 0;
+}
+
+async function listNews(env: Env) {
+  const ids = (await env.NEWS.get<string[]>("news:index", "json")) ?? [];
+  const items = (await Promise.all(
+    ids.map((id) => env.NEWS.get("news:item:" + id, "json")),
+  )).filter((item): item is Record<string, unknown> => item !== null);
+  const now = Date.now();
+  return items
+    .filter((item) => {
+      const published = Date.parse(String(item.publishedAt));
+      const expires = item.expiresAt ? Date.parse(String(item.expiresAt)) : null;
+      return Number.isFinite(published) && published <= now &&
+        (expires === null || (Number.isFinite(expires) && expires > now));
+    })
+    .sort((a, b) =>
+      Date.parse(String(b.publishedAt)) - Date.parse(String(a.publishedAt)),
+    );
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
+          "access-control-allow-headers": "content-type,authorization",
+        },
+      });
+    }
+
+    if (request.method === "GET" && url.pathname === "/v1/news") {
+      return json({ items: await listNews(env) });
+    }
+
+    if (request.method === "GET" && url.pathname === "/v1/app/manifest") {
+      const platform = url.searchParams.get("platform") ?? "";
+      if (!/^(android|ios|windows|linux|macos)$/.test(platform)) {
+        return json({ error: "Unsupported platform." }, 400);
+      }
+      const release = await env.NEWS.get("release:" + platform, "json");
+      return release ? json(release) : json({ error: "No release." }, 404);
+    }
+
+    if (!(await authorized(request, env))) {
+      return json({ error: "Unauthorized." }, 401);
+    }
+
+    if (request.method === "POST" && url.pathname === "/v1/admin/news") {
+      let body: Record<string, unknown>;
+      try {
+        body = await request.json() as Record<string, unknown>;
+      } catch {
+        return json({ error: "Invalid JSON." }, 400);
+      }
+      if (!text(body.title, 180) || !text(body.body, 12000) ||
+          !text(body.category ?? "Novedad", 40) ||
+          !validHttpsUrl(body.imageUrl) || !validHttpsUrl(body.actionUrl)) {
+        return json({ error: "Invalid news fields; image/action URLs must use HTTPS." }, 400);
+      }
+      const publishedAt = body.publishedAt ?? new Date().toISOString();
+      const expiresAt = body.expiresAt ?? null;
+      if (typeof publishedAt !== "string" || !Number.isFinite(Date.parse(publishedAt)) ||
+          (expiresAt !== null &&
+            (typeof expiresAt !== "string" || !Number.isFinite(Date.parse(expiresAt)) ||
+              Date.parse(expiresAt) <= Date.parse(publishedAt)))) {
+        return json({ error: "Invalid publication or expiration date." }, 400);
+      }
+      const id = crypto.randomUUID();
+      const item = {
+        id,
+        title: body.title.trim(),
+        body: body.body.trim(),
+        category: String(body.category ?? "Novedad").trim(),
+        imageUrl: body.imageUrl ?? null,
+        actionUrl: body.actionUrl ?? null,
+        publishedAt: new Date(publishedAt).toISOString(),
+        expiresAt: expiresAt === null ? null : new Date(String(expiresAt)).toISOString(),
+      };
+      const ids = (await env.NEWS.get<string[]>("news:index", "json")) ?? [];
+      ids.unshift(id);
+      await env.NEWS.put("news:item:" + id, JSON.stringify(item));
+      await env.NEWS.put("news:index", JSON.stringify(ids.slice(0, 500)));
+      return json({ item }, 201);
+    }
+
+    const deleteMatch = url.pathname.match(/^\/v1\/admin\/news\/([a-f0-9-]+)$/i);
+    if (request.method === "DELETE" && deleteMatch) {
+      const id = deleteMatch[1];
+      const ids = (await env.NEWS.get<string[]>("news:index", "json")) ?? [];
+      await env.NEWS.delete("news:item:" + id);
+      await env.NEWS.put("news:index", JSON.stringify(ids.filter((value) => value !== id)));
+      return json({ deleted: true, id });
+    }
+
+    const releaseMatch = url.pathname.match(/^\/v1\/admin\/releases\/(android|ios|windows|linux|macos)$/);
+    if (request.method === "POST" && releaseMatch) {
+      let body: Record<string, unknown>;
+      try {
+        body = await request.json() as Record<string, unknown>;
+      } catch {
+        return json({ error: "Invalid JSON." }, 400);
+      }
+      if (!text(body.version, 40) ||
+          !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(body.version)) ||
+          !Number.isInteger(body.buildNumber) || Number(body.buildNumber) < 1 ||
+          !validHttpsUrl(body.downloadUrl) || typeof body.downloadUrl !== "string" ||
+          !text(body.releaseNotes ?? "", 12000)) {
+        return json({ error: "Invalid release manifest." }, 400);
+      }
+      const manifest = {
+        version: body.version,
+        buildNumber: body.buildNumber,
+        downloadUrl: body.downloadUrl,
+        releaseNotes: body.releaseNotes ?? "",
+        publishedAt: new Date().toISOString(),
+      };
+      await env.NEWS.put("release:" + releaseMatch[1], JSON.stringify(manifest));
+      return json({ platform: releaseMatch[1], manifest });
+    }
+
+    return json({ error: "Not found." }, 404);
+  },
+};
