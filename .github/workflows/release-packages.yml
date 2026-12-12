@@ -4,6 +4,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NEXO_API_BASE_URL: ${{ vars.NEXO_API_BASE_URL }}
+
 on:
   workflow_dispatch:
   push:
@@ -25,7 +28,7 @@ jobs:
       - run: flutter create --platforms=android .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build apk --release --split-per-abi
+      - run: flutter build apk --release --split-per-abi --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
       - uses: actions/upload-artifact@v4
         with:
           name: nexo-red-android-apks
@@ -45,11 +48,11 @@ jobs:
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
       - name: Build iOS device app without signing
-        run: flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
       - name: Build unsigned IPA for iPhone and iPad
-        run: flutter build ipa --release --no-codesign
+        run: flutter build ipa --release --no-codesign --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
       - name: Build iOS simulator app
-        run: flutter build ios --simulator --release
+        run: flutter build ios --simulator --release --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
       - name: Archive simulator app
         run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app nexo-red-ios-simulator.zip
       - uses: actions/upload-artifact@v4
@@ -85,7 +88,7 @@ jobs:
       - run: flutter create --platforms=${{ matrix.target }} .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build ${{ matrix.target }} --release
+      - run: flutter build ${{ matrix.target }} --release --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
       - name: Package Windows app
         if: matrix.target == 'windows'
         shell: pwsh
@@ -120,7 +123,7 @@ jobs:
       - run: flutter create --platforms=web .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build web --release
+      - run: flutter build web --release --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
       - name: Package Web bundle
         run: cd build && zip -r ../nexo-red-web.zip web
       - uses: actions/upload-artifact@v4
