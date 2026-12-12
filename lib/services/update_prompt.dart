@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,7 +20,8 @@ Future<void> checkForOptionalUpdate(BuildContext context) async {
         (release.version == info.version && release.buildNumber > currentBuild);
     if (!newer) return;
     final preferences = await SharedPreferences.getInstance();
-    if (preferences.getString('dismissed_release_version') == release.version ||
+    final releaseKey = release.version + '+' + release.buildNumber.toString();
+    if (preferences.getString('dismissed_release_version') == releaseKey ||
         !context.mounted) {
       return;
     }
@@ -49,7 +50,7 @@ Future<void> checkForOptionalUpdate(BuildContext context) async {
       ),
     );
     if (choice == false) {
-      await preferences.setString('dismissed_release_version', release.version);
+      await preferences.setString('dismissed_release_version', releaseKey);
     } else if (choice == true) {
       await launchUrl(
         Uri.parse(release.downloadUrl),
