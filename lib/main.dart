@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'domain/device_identity.dart';
 import 'storage/device_identity_store.dart';
 
 void main() => runApp(const NexoRedApp());
@@ -187,7 +188,7 @@ class DeviceIdentityPanel extends StatefulWidget {
 }
 
 class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
-  late final Future<dynamic> _identity =
+  late final Future<DeviceIdentity> _identity =
       DeviceIdentityStore().getOrCreate();
 
   @override
@@ -196,7 +197,7 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
         margin: const EdgeInsets.only(bottom: 10),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: FutureBuilder<dynamic>(
+          child: FutureBuilder<DeviceIdentity>(
             future: _identity,
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
@@ -214,7 +215,7 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
                   subtitle: Text(snapshot.error.toString()),
                 );
               }
-              final identity = snapshot.data;
+              final identity = snapshot.data!;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
