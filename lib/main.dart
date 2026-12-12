@@ -590,7 +590,7 @@ class _NetworkPageState extends State<NetworkPage> {
     _stateSubscription?.cancel();
     _inboxSubscription?.cancel();
     final controller = _controller;
-    if (controller != null) unawaited(controller.dispose());
+    if (controller != null) { unawaited(controller.dispose()); }
     super.dispose();
   }
 
