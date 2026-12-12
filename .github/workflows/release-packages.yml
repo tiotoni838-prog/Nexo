@@ -7,7 +7,6 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexo-red-development]
     tags:
       - 'v*'
 
