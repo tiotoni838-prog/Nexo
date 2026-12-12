@@ -122,8 +122,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
                     if (!infoSnapshot.hasData) {
                       return const LinearProgressIndicator();
                     }
-                    final current = infoSnapshot.data!.version;
-                    final newer = compareVersions(release.version, current) > 0;
+                    final info = infoSnapshot.data!;
+                    final currentBuild = int.tryParse(info.buildNumber) ?? 0;
+                    final newer = isReleaseNewer(
+                      release,
+                      currentVersion: info.version,
+                      currentBuild: currentBuild,
+                    );
                     if (!newer) {
                       return _UpdateMessage(
                         icon: Icons.check_circle_outline_rounded,
