@@ -29,12 +29,21 @@ jobs:
           channel: stable
       - run: flutter create --platforms=android .
       - run: python tool/configure_nearby_platforms.py
+      - name: Configure persistent Android signing when release secrets are present
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: python tool/configure_android_signing.py
       - run: flutter pub get
       - run: flutter build apk --release --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
+      - name: Give the universal APK a clear public filename
+        run: cp build/app/outputs/flutter-apk/app-release.apk NEXO-RED-Android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: nexo-red-android-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: NEXO-RED-Android.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -59,7 +68,7 @@ jobs:
         run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app nexo-red-ios-simulator.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: nexo-red-ios-device-archive-and-simulator
+          name: nexo-ios-unsigned-internal
           path: |
             nexo-red-ios-device-app.zip
             nexo-red-ios-simulator.zip
@@ -108,7 +117,7 @@ jobs:
           DefaultDirName={autopf}\NEXO RED
           DefaultGroupName=NEXO RED
           OutputDir=.
-          OutputBaseFilename=nexo-red-windows-setup
+          OutputBaseFilename=NEXO-RED-Windows-Setup
           ArchitecturesInstallIn64BitMode=x64
           UninstallDisplayIcon={app}\nexo_red.exe
           [Tasks]
@@ -221,4 +230,13 @@ jobs:
           make_latest: ${{ startsWith(github.ref, 'refs/tags/') && 'true' || 'false' }}
           overwrite_files: true
           generate_release_notes: true
+          body: |
+            ## Descargas de NEXO RED
+            - Android: NEXO-RED-Android.apk (APK universal).
+            - Windows: NEXO-RED-Windows-Setup.exe.
+            - Linux: nexo-red-linux-amd64.deb.
+            - macOS: nexo-red-macos.dmg.
+            - Web: nexo-red-web.zip (sitio para alojar en un servidor).
+            
+            iPhone/iPad: la compilación actual no se distribuye como instalador porque requiere firma y perfil de Apple. No instales los archivos internos de iOS en un dispositivo físico.
           files: release-assets/**/*

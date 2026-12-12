@@ -1,43 +1,61 @@
 # NEXO RED
 
-NEXO RED es un proyecto de comunicación multiplataforma con arquitectura local-first.
+**Una plataforma de comunicación multiplataforma, local-first y con identidad propia.**
 
-## Estado actual
+NEXO RED está diseñada para Android, iPhone/iPad, Windows, Linux, macOS y Web. Su objetivo es combinar comunicación por Internet con conexiones cercanas cuando no exista Internet, siempre que haya una ruta física disponible (Bluetooth, Wi-Fi local o LAN).
 
-Este repositorio incluye una aplicación Flutter inicial, identidad local de instalación, agenda local de contactos, cola de salida provisional, bandeja de entrada local de sobres cifrados, sobres versionados y una primera integración de transporte P2P Nearby para sesiones Bluetooth LE/red local. También incorpora descubrimiento híbrido y solicitud de permisos Bluetooth por plataforma. El transporte ya guarda los sobres entrantes en la bandeja local y la pantalla Chats los muestra como contenido cifrado no verificado. Todavía no hay descifrado y verificación de identidad E2E en las conversaciones, relay de Internet, llamadas o transferencia multimedia integrada. Ningún estado de entrega debe mostrarse como real hasta que exista confirmación verificable.
+## Descargar NEXO RED
 
-## Plataformas objetivo
+**[ABRIR DESCARGAS OFICIALES](https://github.com/tiotoni838-prog/Nexo/releases/tag/nexo-red-latest)**
 
-- Android
-- iOS
-- Windows
-- Linux
-- macOS
-- Web (mensajería por Internet; Nearby BLE no está disponible en Web)
+Los paquetes se publican como archivos separados en GitHub Releases. No descargues el ZIP de Actions para instalar Android.
 
-La disponibilidad de funciones depende de APIs, permisos y restricciones de cada sistema operativo. En particular, iOS no permite ejecución continua arbitraria en segundo plano.
+| Plataforma | Archivo |
+|---|---|
+| Android | [NEXO-RED-Android.apk](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/NEXO-RED-Android.apk) |
+| Windows 10/11 x64 | [NEXO-RED-Windows-Setup.exe](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/NEXO-RED-Windows-Setup.exe) |
+| Linux Debian/Ubuntu x64 | [nexo-red-linux-amd64.deb](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/nexo-red-linux-amd64.deb) |
+| macOS | [nexo-red-macos.dmg](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/nexo-red-macos.dmg) |
+| Web | [nexo-red-web.zip](https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/nexo-red-web.zip) |
 
-## Principios
+### iPhone y iPad
 
-- Arquitectura local-first y sincronización oportunista.
-- Cifrado extremo a extremo antes de intercambiar contenido privado.
-- Nodos y repetidores únicamente con consentimiento explícito.
-- Store-and-forward solo cuando exista una ruta de red real.
-- IA opcional, aislada de los mensajes privados por defecto.
-- No borrar contenido del usuario automáticamente.
+La compilación para iOS existe, pero todavía no hay un instalador público que se pueda tocar e instalar en un iPhone. Apple exige firma y un perfil de distribución válido. El archivo interno sin firma no es una aplicación instalable. La publicación para iOS se habilitará al completar la firma y el canal de distribución autorizado (TestFlight/App Store o distribución empresarial válida).
 
-## Noticias y actualizaciones
+## Estado real de las funciones
 
-La app incluye un centro de noticias y un cuadro de actualización opcional. El contenido se administra desde comandos slash de un bot de Discord y se distribuye mediante un Content API con almacenamiento de imágenes. Consulta `docs/NEWS-AND-UPDATES.md`, `services/discord-publisher/README.md` y `services/content-api/README.md` para configuración. El servicio debe desplegarse y la variable NEXO_API_BASE_URL debe configurarse en GitHub antes de que estas funciones remotas estén activas.
+La compilación multiplataforma ya genera paquetes de Android, iOS (compilación interna), Windows, Linux, macOS y Web. Eso no significa que todas las funciones de comunicación estén acabadas.
+
+Ya existen identidad local del dispositivo, agenda local, estructura de sobres cifrados, cola local, almacenamiento de bandeja de entrada y una primera base de transporte cercano. Todavía faltan integrar y verificar en dispositivos reales la mensajería completa entre usuarios, el intercambio seguro de claves e identidad, grupos sincronizados, llamadas de audio y video, multimedia, sincronización por Internet y distribución iOS firmada.
+
+No se anuncian como funcionales botones o servicios que todavía no están conectados.
+
+## Noticias y actualizaciones desde Discord
+
+NEXO RED incluye una base de noticias y manifiestos de versión. El bot de Discord puede publicar novedades, programar anuncios y publicar las URL de las nuevas versiones. Para activarlo hay que desplegar el Content API y ejecutar el bot en un servicio que permanezca en línea.
+
+- [Guía de secretos y configuración](docs/SECRETS-SETUP.md)
+- [Guía de noticias y actualizaciones](docs/NEWS-AND-UPDATES.md)
+- [Configuración del bot de Discord](services/discord-publisher/README.md)
+- [Configuración del Content API](services/content-api/README.md)
 
 ## Documentación
 
-Consulta `docs/` para arquitectura, seguridad, compatibilidad, roadmap y desarrollo.
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Mensajería sin Internet](docs/OFFLINE-TRANSPORT.md)
+- [Compatibilidad](docs/COMPATIBILITY.md)
+- [Descargas, firma y publicación](docs/RELEASES.md)
+- [Hoja de ruta](docs/ROADMAP.md)
+- [Seguridad y privacidad](docs/SECURITY-AND-PRIVACY.md)
+
+## Seguridad y actualizaciones
+
+Las actualizaciones Android instaladas encima de una versión anterior requieren el mismo identificador de paquete y la misma clave de firma. El repositorio ahora admite configurar una clave persistente mediante secretos de GitHub; hay que cargarla antes de distribuir la primera versión actualizable estable. Si el APK que ya tienes fue firmado con una clave temporal, puede ser necesaria una instalación de transición.
+
+No envíes tokens, contraseñas, certificados ni archivos de firma por el chat o dentro del código público. Usa los secretos del servicio correspondiente.
 
 ## Desarrollo
 
-El cliente inicial usa Flutter. Consulta `docs/DEVELOPMENT.md` antes de compilar. Para artefactos descargables y las limitaciones de firma de iOS, revisa `docs/RELEASES.md`.
+NEXO RED usa Flutter y tiene workflows para formato, análisis, pruebas y paquetes multiplataforma. Las compilaciones se ejecutan automáticamente al actualizar la rama `nexo-red-development`.
 
-## Licencia
-
-Pendiente de definir por el propietario del proyecto.
+**Aviso:** una compilación correcta verifica que el proyecto se pudo compilar en los runners de CI; no sustituye las pruebas de llamadas, mensajería, seguridad, compatibilidad ni instalación real en dispositivos.

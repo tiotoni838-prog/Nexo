@@ -17,3 +17,7 @@ node_modules/
 .wrangler/
 dist/
 *.log
+
+# Android release signing material (never commit)
+/android/key.properties
+/android/app/nexo-release.jks
