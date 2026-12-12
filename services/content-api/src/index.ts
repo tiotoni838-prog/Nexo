@@ -172,6 +172,12 @@ export default {
     if (request.method === "DELETE" && deleteMatch) {
       const id = deleteMatch[1];
       const ids = (await env.NEWS.get<string[]>("news:index", "json")) ?? [];
+      const existing = await env.NEWS.get<Record<string, unknown>>("news:item:" + id, "json");
+      const imageUrl = existing?.imageUrl;
+      if (typeof imageUrl === "string") {
+        const mediaPath = new URL(imageUrl).pathname.match(/^\\/media\\/([a-f0-9-]+\\.(?:jpg|png|webp))$/i);
+        if (mediaPath) await env.ASSETS.delete(mediaPath[1]);
+      }
       await env.NEWS.delete("news:item:" + id);
       await env.NEWS.put("news:index", JSON.stringify(ids.filter((value) => value !== id)));
       return json({ deleted: true, id });
