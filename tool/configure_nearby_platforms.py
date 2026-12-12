@@ -7,6 +7,7 @@ ignored so each platform-specific CI job can use the same script.
 from __future__ import annotations
 
 import plistlib
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -73,6 +74,24 @@ def update_plist(path: Path, *, macos: bool = False) -> None:
         plistlib.dump(data, stream, sort_keys=True)
 
 
+
+def apple_deployment_targets() -> None:
+    targets = (
+        (ROOT / "ios/Runner.xcodeproj/project.pbxproj", "IPHONEOS_DEPLOYMENT_TARGET", "13.0"),
+        (ROOT / "macos/Runner.xcodeproj/project.pbxproj", "MACOSX_DEPLOYMENT_TARGET", "10.15"),
+    )
+    for path, setting, minimum in targets:
+        if not path.exists():
+            continue
+        source = path.read_text(encoding="utf-8")
+        source = re.sub(
+            rf"({setting}\\s*=\\s*)[0-9.]+;",
+            rf"\\g<1>{minimum};",
+            source,
+        )
+        path.write_text(source, encoding="utf-8")
+
+
 def macos_entitlements() -> None:
     for name in ("DebugProfile.entitlements", "Release.entitlements"):
         path = ROOT / "macos/Runner" / name
@@ -91,5 +110,6 @@ if __name__ == "__main__":
     android_manifest()
     update_plist(ROOT / "ios/Runner/Info.plist")
     update_plist(ROOT / "macos/Runner/Info.plist", macos=True)
+    apple_deployment_targets()
     macos_entitlements()
     print("NEXO RED native Nearby permissions configured where applicable.")
