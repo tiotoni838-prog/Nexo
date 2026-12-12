@@ -9,6 +9,9 @@ import 'services/nearby_discovery_controller_stub.dart'
 import 'storage/contact_store.dart';
 import 'storage/device_identity_store.dart';
 import 'storage/message_inbox_store.dart';
+import 'pages/news_page.dart';
+import 'pages/updates_page.dart';
+import 'services/update_prompt.dart';
 
 void main() => runApp(const NexoRedApp());
 
@@ -36,9 +39,38 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int selected = 0;
-  static const pages = [ChatsPage(), ContactsPage(), NetworkPage(), SettingsPage()];
-  static const labels = ['Chats', 'Contactos', 'Red', 'Ajustes'];
-  static const icons = [Icons.chat_bubble_rounded, Icons.people_alt_rounded, Icons.hub_rounded, Icons.settings_rounded];
+  static const pages = [
+    ChatsPage(),
+    ContactsPage(),
+    NetworkPage(),
+    NewsPage(),
+    UpdatesPage(),
+    SettingsPage(),
+  ];
+  static const labels = [
+    'Chats',
+    'Contactos',
+    'Red',
+    'Noticias',
+    'Actualizar',
+    'Ajustes',
+  ];
+  static const icons = [
+    Icons.chat_bubble_rounded,
+    Icons.people_alt_rounded,
+    Icons.hub_rounded,
+    Icons.campaign_rounded,
+    Icons.system_update_alt_rounded,
+    Icons.settings_rounded,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      checkForOptionalUpdate(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,14 +81,14 @@ class _HomeShellState extends State<HomeShell> {
           selectedIndex: selected,
           onDestinationSelected: (v) => setState(() => selected = v),
           labelType: NavigationRailLabelType.all,
-          destinations: List.generate(4, (i) => NavigationRailDestination(icon: Icon(icons[i]), label: Text(labels[i]))),
+          destinations: List.generate(labels.length, (i) => NavigationRailDestination(icon: Icon(icons[i]), label: Text(labels[i]))),
         ),
         Expanded(child: pages[selected]),
       ])),
       bottomNavigationBar: wide ? null : NavigationBar(
         selectedIndex: selected,
         onDestinationSelected: (v) => setState(() => selected = v),
-        destinations: List.generate(4, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
+        destinations: List.generate(labels.length, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
       ),
     );
   }
