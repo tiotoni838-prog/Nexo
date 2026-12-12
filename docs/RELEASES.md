@@ -2,9 +2,10 @@
 
 ## Compilaciones automáticas
 
-El workflow `.github/workflows/release-packages.yml` se ejecuta al actualizar
-la rama `nexo-red-development`, al publicar una etiqueta `v*` o al lanzarlo
-manualmente desde GitHub Actions.
+El workflow `.github/workflows/release-packages.yml` se ejecuta al publicar
+una etiqueta `v*` o al lanzarlo manualmente desde GitHub Actions. El CI normal
+se ejecuta en cada cambio de la rama de desarrollo; el empaquetado completo se
+reserva para versiones o ejecuciones manuales.
 
 Cuando finaliza correctamente, publica artefactos descargables en la ejecución:
 
