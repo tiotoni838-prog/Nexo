@@ -4,8 +4,8 @@ import 'package:permission_handler/permission_handler.dart';
 
 /// Requests only the Bluetooth permissions required by the current OS.
 ///
-/// Local-network permission prompts are owned by the operating system and
-/// appear when Nearby first performs local discovery.
+/// Android 17's ACCESS_LOCAL_NETWORK flow is deferred until the app adopts
+/// target SDK 37; the current Android plugin line remains compatible with SDK 36.
 class NearbyPermissionGate {
   NearbyPermissionGate({DeviceInfoPlugin? deviceInfo})
       : _deviceInfo = deviceInfo ?? DeviceInfoPlugin();
