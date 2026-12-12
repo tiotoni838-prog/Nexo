@@ -11,7 +11,7 @@ import '../domain/message.dart';
 /// before large attachments or high-volume use.
 class MessageQueueStore {
   MessageQueueStore({SharedPreferences? preferences})
-      : _preferences = preferences;
+      : _preferencesOverride = preferences;
 
   static const _storageKey = 'nexo_red.encrypted_outbox.v1';
   final SharedPreferences? _preferencesOverride;
