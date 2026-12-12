@@ -258,3 +258,42 @@ jobs:
             
             iPhone/iPad: la compilación actual no se distribuye como instalador porque requiere firma y perfil de Apple. No instales los archivos internos de iOS en un dispositivo físico.
           files: release-assets/**/*
+      - name: Publish update manifests after the public release
+        if: ${{ vars.NEXO_API_BASE_URL != '' }}
+        env:
+          NEXO_API_BASE_URL: ${{ vars.NEXO_API_BASE_URL }}
+          NEXO_ADMIN_TOKEN: ${{ secrets.NEXO_ADMIN_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$NEXO_ADMIN_TOKEN" ]]; then
+            echo "::warning::NEXO_ADMIN_TOKEN is not configured; skipping update manifests."
+            exit 0
+          fi
+          API_BASE="${NEXO_API_BASE_URL%/}"
+          TAG="nexo-red-latest"
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then TAG="${GITHUB_REF_NAME}"; fi
+          VERSION_LINE="$(sed -n 's/^version: //p' pubspec.yaml | head -n 1)"
+          VERSION="${VERSION_LINE%%+*}"
+          BUILD="${VERSION_LINE##*+}"
+          if [[ -z "$VERSION" || -z "$BUILD" ]]; then
+            echo "::error::Could not read version/build from pubspec.yaml."
+            exit 1
+          fi
+          ASSET_BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          publish_manifest() {
+            local platform="$1"
+            local file="$2"
+            local payload
+            payload="$(jq -n --arg version "$VERSION" --argjson buildNumber "$BUILD" --arg downloadUrl "$ASSET_BASE/$file" --arg releaseNotes "NEXO RED $VERSION (build $BUILD)." '{version:$version,buildNumber:$buildNumber,downloadUrl:$downloadUrl,releaseNotes:$releaseNotes}')"
+            curl --fail --silent --show-error --retry 3 \
+              -X POST "$API_BASE/v1/admin/releases/$platform" \
+              -H "Authorization: Bearer $NEXO_ADMIN_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data "$payload" >/dev/null
+            echo "Published $platform update manifest."
+          }
+          publish_manifest android NEXO-RED-Android.apk
+          publish_manifest windows nexo-red-windows-setup.exe
+          publish_manifest linux nexo-red-linux-amd64.deb
+          publish_manifest macos nexo-red-macos.dmg
