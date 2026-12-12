@@ -23,7 +23,7 @@ def android_compile_sdk() -> None:
         return
     source = path.read_text(encoding="utf-8")
     source = re.sub(
-        r"compileSdk\\s*=\\s*flutter\\.compileSdkVersion",
+        r"compileSdk\s*=\s*flutter\.compileSdkVersion",
         "compileSdk = 37",
         source,
     )
