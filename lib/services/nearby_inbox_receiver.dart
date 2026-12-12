@@ -21,12 +21,12 @@ class InboxReceiveEvent {
 /// not treat the envelope's senderId as verified.
 class NearbyInboxReceiver {
   NearbyInboxReceiver({
-    required NearbyService service,
+    required Stream<dynamic> payloads,
     required MessageInboxStore inbox,
-  })  : _service = service,
+  })  : _payloads = payloads,
         _inbox = inbox;
 
-  final NearbyService _service;
+  final Stream<dynamic> _payloads;
   final MessageInboxStore _inbox;
   final StreamController<InboxReceiveEvent> _events =
       StreamController<InboxReceiveEvent>.broadcast();
@@ -36,7 +36,7 @@ class NearbyInboxReceiver {
 
   void start() {
     if (_subscription != null) return;
-    _subscription = _service.payloadReceivedStream.listen((payload) async {
+    _subscription = _payloads.listen((payload) async {
       if (payload.type != PayloadType.bytes || payload.bytes == null) return;
       try {
         final result = await _inbox.insert(
