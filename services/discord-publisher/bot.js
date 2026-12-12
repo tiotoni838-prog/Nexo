@@ -70,6 +70,7 @@ const command = new SlashCommandBuilder()
         .addStringOption((o) => o.setName('enlace').setDescription('Enlace HTTPS opcional'))
         .addStringOption((o) => o.setName('publicar_en').setDescription('Fecha ISO-8601 opcional'))
         .addStringOption((o) => o.setName('expira_en').setDescription('Fecha ISO-8601 opcional')))
+      .addSubcommand((sub) => sub.setName('listar').setDescription('Lista noticias y sus IDs.'))
       .addSubcommand((sub) => sub.setName('eliminar').setDescription('Elimina una noticia.')
         .addStringOption((o) => o.setName('id').setDescription('ID devuelto al publicar').setRequired(true))))
   .addSubcommandGroup((group) =>
