@@ -70,8 +70,12 @@ class NearbyDiscoveryController {
       );
     } catch (_) {
       await _inboxReceiver.stop();
-      await _service.stopDiscovery();
-      await _service.stopAdvertising();
+      try {
+        await _service.stopDiscovery();
+      } catch (_) {}
+      try {
+        await _service.stopAdvertising();
+      } catch (_) {}
       rethrow;
     }
   }
