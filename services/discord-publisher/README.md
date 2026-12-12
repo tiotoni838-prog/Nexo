@@ -11,7 +11,7 @@ en la aplicación mediante NEXO RED Content API.
 - /nexo version publicar: versión, build, URL de descarga y notas para Android,
   iPhone/iPad, Windows, Linux o macOS.
 
-Si no indicas expiración, la noticia permanece hasta que la elimines. Si
+Solo los administradores del servidor pueden usar los comandos. Las imágenes adjuntas JPEG, PNG o WebP de hasta 5 MB se copian al almacenamiento de NEXO RED para que no dependan de enlaces temporales de Discord.\n\nSi no indicas expiración, la noticia permanece hasta que la elimines. Si
 programas una fecha futura, no aparece en la aplicación hasta esa fecha.
 Publicar una versión activa el aviso opcional en los clientes compatibles.
 
