@@ -60,6 +60,7 @@ Actualizaciones screen.
 5. Set `NEXO_API_BASE_URL` in Flutter builds to the deployed Worker origin,
    for example `https://nexo-red-content.example.workers.dev`.
 6. Configure the Discord bot with the same API URL and admin token.
+7. Add the GitHub repository variable NEXO_API_BASE_URL with the Worker origin so release and CI builds include the news/update service.
 
 Discord image attachments are copied into the R2 bucket, so the app does not depend on temporary Discord attachment URLs. Only JPEG, PNG and WebP images up to 5 MB are accepted. The public media route serves the stored image.
 
