@@ -2,6 +2,8 @@
 
 ## Compilaciones automáticas
 
+Configura la variable de repositorio `NEXO_API_BASE_URL` con la URL del Content API para que todas las compilaciones incluyan el centro de noticias y el comprobador de versiones.
+
 El workflow `.github/workflows/release-packages.yml` se ejecuta al publicar
 una etiqueta `v*` o al lanzarlo manualmente desde GitHub Actions. El CI normal
 se ejecuta en cada cambio de la rama de desarrollo; el empaquetado completo se
