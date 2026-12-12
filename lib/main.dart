@@ -332,7 +332,7 @@ class _ContactsPageState extends State<ContactsPage> {
         const SnackBar(content: Text('Contacto guardado en este dispositivo.')),
       );
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted) { return; }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('No se pudo guardar: $error')),
       );
@@ -449,20 +449,20 @@ class _NetworkPageState extends State<NetworkPage> {
   Future<void> _initialize() async {
     try {
       final identity = await DeviceIdentityStore().getOrCreate();
-      if (!mounted) return;
+      if (!mounted) { return; }
       final controller = nearby_platform.NearbyDiscoveryController(
         localPeerId: identity.deviceId,
         displayName: identity.displayName,
       );
       _controller = controller;
       _peerSubscription = controller.discoveredPeers.listen((peers) {
-        if (mounted) setState(() => _peers = peers);
+        if (mounted) { setState(() => _peers = peers); }
       });
       _requestSubscription = controller.connectionRequests.listen(
         _showIncomingRequest,
       );
       _inboxSubscription = controller.inboxEvents.listen((event) {
-        if (!mounted) return;
+        if (!mounted) { return; }
         setState(() {
           if (event.error != null) {
             _status = 'Se recibió un paquete cercano no válido; no se guardó.';
@@ -476,7 +476,7 @@ class _NetworkPageState extends State<NetworkPage> {
         });
       });
       _stateSubscription = controller.peerStates.listen((update) {
-        if (!mounted) return;
+        if (!mounted) { return; }
         setState(() {
           if (update.state.name == 'authenticating') {
             _pendingPins[update.peer.id] = update.sasPin;
@@ -490,7 +490,7 @@ class _NetworkPageState extends State<NetworkPage> {
           }
         });
       });
-      if (mounted) setState(() => _status = 'Listo para buscar dispositivos cercanos.');
+      if (mounted) { setState(() => _status = 'Listo para buscar dispositivos cercanos.'); }
     } catch (error) {
       if (mounted) setState(() => _status = 'No se pudo preparar la red: $error');
     }
@@ -505,9 +505,9 @@ class _NetworkPageState extends State<NetworkPage> {
     });
     try {
       await controller.start();
-      if (mounted) setState(() => _status = 'Anunciando NEXO RED y buscando conexiones Bluetooth/Wi-Fi local.');
+      if (mounted) { setState(() => _status = 'Anunciando NEXO RED y buscando conexiones Bluetooth/Wi-Fi local.'); }
     } catch (error) {
-      if (mounted) setState(() => _status = 'No se pudo iniciar la conexión cercana: $error');
+      if (mounted) { setState(() => _status = 'No se pudo iniciar la conexión cercana: $error'); }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -526,7 +526,7 @@ class _NetworkPageState extends State<NetworkPage> {
 
   Future<void> _connect(dynamic peer) async {
     final controller = _controller;
-    if (controller == null) return;
+    if (controller == null) { return; }
     setState(() => _status = 'Solicitando conexión con ${peer.displayName}...');
     try {
       final connected = await controller.connect(peer);
@@ -539,9 +539,9 @@ class _NetworkPageState extends State<NetworkPage> {
   }
 
   Future<void> _showIncomingRequest(dynamic request) async {
-    if (!mounted) return;
+    if (!mounted) { return; }
     final controller = _controller;
-    if (controller == null) return;
+    if (controller == null) { return; }
     final accepted = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -575,7 +575,7 @@ class _NetworkPageState extends State<NetworkPage> {
         ],
       ),
     );
-    if (!mounted) return;
+    if (!mounted) { return; }
     if (accepted == true) {
       await controller.acceptConnection(request.peer.id);
     } else {
