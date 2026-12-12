@@ -26,6 +26,10 @@ La disponibilidad de funciones depende de APIs, permisos y restricciones de cada
 - IA opcional, aislada de los mensajes privados por defecto.
 - No borrar contenido del usuario automáticamente.
 
+## Noticias y actualizaciones
+
+La app incluye un centro de noticias y un cuadro de actualización opcional. El contenido se administra desde comandos slash de un bot de Discord y se distribuye mediante un Content API con almacenamiento de imágenes. Consulta `docs/NEWS-AND-UPDATES.md`, `services/discord-publisher/README.md` y `services/content-api/README.md` para configuración. El servicio debe desplegarse y la variable NEXO_API_BASE_URL debe configurarse en GitHub antes de que estas funciones remotas estén activas.
+
 ## Documentación
 
 Consulta `docs/` para arquitectura, seguridad, compatibilidad, roadmap y desarrollo.
