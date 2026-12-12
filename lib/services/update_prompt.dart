@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,7 +21,7 @@ Future<void> checkForOptionalUpdate(BuildContext context) async {
         (release.version == info.version && release.buildNumber > currentBuild);
     if (!newer) return;
     final preferences = await SharedPreferences.getInstance();
-    final releaseKey = release.version + '+' + release.buildNumber.toString();
+    final releaseKey = '${release.version}+${release.buildNumber}';
     if (preferences.getString('dismissed_release_version') == releaseKey ||
         !context.mounted) {
       return;
@@ -30,7 +31,7 @@ Future<void> checkForOptionalUpdate(BuildContext context) async {
       barrierDismissible: true,
       builder: (dialogContext) => AlertDialog(
         icon: const Icon(Icons.system_update_alt_rounded, size: 34),
-        title: Text('NEXO RED ' + release.version + ' está disponible'),
+        title: Text('NEXO RED ${release.version} está disponible'),
         content: SingleChildScrollView(
           child: Text(release.releaseNotes.isEmpty
               ? 'Hay una nueva versión disponible. Puedes actualizar ahora o seguir usando tu versión actual.'
