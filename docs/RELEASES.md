@@ -4,12 +4,11 @@
 
 Configura la variable de repositorio `NEXO_API_BASE_URL` con la URL del Content API para que todas las compilaciones incluyan el centro de noticias y el comprobador de versiones.
 
-El workflow `.github/workflows/release-packages.yml` se ejecuta al publicar
-una etiqueta `v*` o al lanzarlo manualmente desde GitHub Actions. El CI normal
-se ejecuta en cada cambio de la rama de desarrollo; el empaquetado completo se
-reserva para versiones o ejecuciones manuales. Cuando se ejecuta con una
-etiqueta `v*` y todas las plataformas compilan, el workflow crea además un
-GitHub Release permanente con los artefactos descargables.
+El workflow `.github/workflows/release-packages.yml` se ejecuta en cada
+actualización de `nexo-red-development`, al publicar una etiqueta `v*` o al
+lanzarlo manualmente desde GitHub Actions. Cada ejecución genera paquetes de
+prueba descargables; cuando se ejecuta con una etiqueta `v*` y todas las
+plataformas compilan, también crea un GitHub Release permanente.
 
 Cuando finaliza correctamente, publica artefactos descargables en la ejecución:
 
