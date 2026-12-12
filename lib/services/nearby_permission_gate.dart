@@ -18,15 +18,6 @@ class NearbyPermissionGate {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         final android = await _deviceInfo.androidInfo;
-        if (android.version.sdkInt >= 37) {
-          final statuses = await [
-            Permission.bluetoothScan,
-            Permission.bluetoothConnect,
-            Permission.bluetoothAdvertise,
-            Permission.accessLocalNetwork,
-          ].request();
-          return statuses.values.every((status) => status.isGranted);
-        }
         if (android.version.sdkInt >= 31) {
           final statuses = await [
             Permission.bluetoothScan,
