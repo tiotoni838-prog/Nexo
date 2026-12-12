@@ -1,5 +1,7 @@
 import 'package:nearby/nearby.dart';
 
+import 'nearby_permission_gate.dart';
+
 /// Owns the user-visible lifecycle of local peer discovery and advertising.
 ///
 /// Incoming connection requests are exposed to the UI. The UI must display
@@ -10,7 +12,9 @@ class NearbyDiscoveryController {
     required String localPeerId,
     required String displayName,
     NearbyService? service,
-  })  : _service = service ??
+    NearbyPermissionGate? permissionGate,
+  })  : _permissionGate = permissionGate ?? NearbyPermissionGate(),
+        _service = service ??
             NearbyService(
               localPeerId: localPeerId,
               localDisplayName: displayName,
@@ -19,6 +23,7 @@ class NearbyDiscoveryController {
   static const serviceId = 'nexo-red';
 
   final NearbyService _service;
+  final NearbyPermissionGate _permissionGate;
 
   Stream<List<Peer>> get discoveredPeers => _service.discoveredPeersStream;
 
@@ -26,6 +31,10 @@ class NearbyDiscoveryController {
       _service.connectionRequestsStream;
 
   Future<void> start() async {
+    final granted = await _permissionGate.requestForNearby();
+    if (!granted) {
+      throw StateError('Bluetooth permission was not granted or this platform does not support Nearby.');
+    }
     await _service.startAdvertising(
       options: const AdvertisingOptions(
         serviceId: serviceId,
