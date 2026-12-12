@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'domain/contact.dart';
 import 'domain/device_identity.dart';
@@ -77,7 +77,7 @@ class PageFrame extends StatelessWidget {
 class ChatsPage extends StatelessWidget {
   const ChatsPage({super.key});
   @override
-  Widget build(BuildContext context) => PageFrame(title: 'NEXO RED', subtitle: 'Tu comunicación, conectada.', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+  Widget build(BuildContext context) => const PageFrame(title: 'NEXO RED', subtitle: 'Tu comunicación, conectada.', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
     NoticeCard(),
     SizedBox(height: 24),
     Text('Tus conversaciones', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
