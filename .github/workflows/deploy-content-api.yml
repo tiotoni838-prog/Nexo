@@ -1,0 +1,55 @@
+name: Deploy NEXO RED Content API
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - nexo-red-development
+    paths:
+      - "services/content-api/**"
+      - "tool/render_content_api_config.py"
+      - ".github/workflows/deploy-content-api.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexo-content-api-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Cloudflare Worker
+    if: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' && vars.NEWS_KV_NAMESPACE_ID != '' && vars.NEXO_NEWS_R2_BUCKET != '' }}
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      NEXO_ADMIN_TOKEN: ${{ secrets.NEXO_ADMIN_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      NEWS_KV_NAMESPACE_ID: ${{ vars.NEWS_KV_NAMESPACE_ID }}
+      NEXO_NEWS_R2_BUCKET: ${{ vars.NEXO_NEWS_R2_BUCKET }}
+    defaults:
+      run:
+        working-directory: services/content-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate private deployment credentials
+        shell: bash
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Add CLOUDFLARE_API_TOKEN in Actions Secrets."; exit 1; }
+          test -n "$NEXO_ADMIN_TOKEN" || { echo "::error::Add NEXO_ADMIN_TOKEN in Actions Secrets."; exit 1; }
+      - name: Install dependencies
+        run: npm install
+      - name: Render Cloudflare resource bindings
+        working-directory: .
+        run: python tool/render_content_api_config.py
+      - name: Store the private API admin token in Worker Secrets
+        shell: bash
+        run: |
+          set +x
+          printf '%s' "$NEXO_ADMIN_TOKEN" | npx wrangler secret put ADMIN_TOKEN
+      - name: Deploy Content API
+        run: npx wrangler deploy

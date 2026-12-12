@@ -54,14 +54,11 @@ Actualizaciones screen.
 
 ## Deploy
 
-1. Create a Cloudflare KV namespace and R2 bucket.
-2. Replace the KV namespace ID and R2 bucket name in `wrangler.toml`.
-3. Run `npx wrangler secret put ADMIN_TOKEN` and provide a long random secret.
-4. Run `npx wrangler deploy`.
-5. Set `NEXO_API_BASE_URL` in Flutter builds to the deployed Worker origin,
-   for example `https://nexo-red-content.example.workers.dev`.
-6. Configure the Discord bot with the same API URL and admin token.
-7. Add the GitHub repository variable NEXO_API_BASE_URL with the Worker origin so release and CI builds include the news/update service.
+The repository includes a GitHub Actions workflow named **Deploy NEXO RED Content API**. Configure the account ID, KV namespace ID and R2 bucket name as GitHub Actions Variables; configure `CLOUDFLARE_API_TOKEN` and `NEXO_ADMIN_TOKEN` as Actions Secrets. Then run the workflow manually from the Actions tab. It renders the local Wrangler configuration on the runner, stores `NEXO_ADMIN_TOKEN` in the Worker as `ADMIN_TOKEN`, and deploys the API.
+
+After deployment, copy the HTTPS Worker origin into the Actions Variable `NEXO_API_BASE_URL`. The build workflows pass it into the Flutter app. The Discord bot host must receive `NEXO_CONTENT_API` and the same `NEXO_ADMIN_TOKEN` through its own private environment settings.
+
+See `docs/SECRETS-SETUP.md` for the exact steps and variable names.
 
 Discord image attachments are copied into the R2 bucket, so the app does not depend on temporary Discord attachment URLs. Only JPEG, PNG and WebP images up to 5 MB are accepted. The public media route serves the stored image.
 
