@@ -271,6 +271,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         title: Text(labels[selected]),
         actions: [
           IconButton(
+            tooltip: 'Actualizaciones',
+            onPressed: () => setState(() => selected = 5),
+            icon: const Icon(Icons.system_update_alt_rounded),
+          ),
+          IconButton(
             tooltip: 'Ajustes',
             onPressed: () => setState(() => selected = 6),
             icon: const Icon(Icons.settings_rounded),
