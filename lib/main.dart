@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const NexoRedApp());
+
+class NexoRedApp extends StatelessWidget {
+  const NexoRedApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'NEXO RED',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4268F5)),
+      scaffoldBackgroundColor: const Color(0xFFF6F7FB),
+    ),
+    home: const HomeShell(),
+  );
+}
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int selected = 0;
+  static const pages = [ChatsPage(), ContactsPage(), NetworkPage(), SettingsPage()];
+  static const labels = ['Chats', 'Contactos', 'Red', 'Ajustes'];
+  static const icons = [Icons.chat_bubble_rounded, Icons.people_alt_rounded, Icons.hub_rounded, Icons.settings_rounded];
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 760;
+    return Scaffold(
+      body: SafeArea(child: Row(children: [
+        if (wide) NavigationRail(
+          selectedIndex: selected,
+          onDestinationSelected: (v) => setState(() => selected = v),
+          labelType: NavigationRailLabelType.all,
+          destinations: List.generate(4, (i) => NavigationRailDestination(icon: Icon(icons[i]), label: Text(labels[i]))),
+        ),
+        Expanded(child: pages[selected]),
+      ])),
+      bottomNavigationBar: wide ? null : NavigationBar(
+        selectedIndex: selected,
+        onDestinationSelected: (v) => setState(() => selected = v),
+        destinations: List.generate(4, (i) => NavigationDestination(icon: Icon(icons[i]), label: labels[i])),
+      ),
+    );
+  }
+}
+
+class PageFrame extends StatelessWidget {
+  final String title, subtitle;
+  final Widget child;
+  const PageFrame({super.key, required this.title, required this.subtitle, required this.child});
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
+    children: [
+      Text(title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1)),
+      const SizedBox(height: 5),
+      Text(subtitle, style: const TextStyle(color: Colors.blueGrey)),
+      const SizedBox(height: 24),
+      child,
+    ],
+  );
+}
+
+class ChatsPage extends StatelessWidget {
+  const ChatsPage({super.key});
+  @override
+  Widget build(BuildContext context) => PageFrame(title: 'NEXO RED', subtitle: 'Tu comunicación, conectada.', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+    NoticeCard(),
+    SizedBox(height: 24),
+    Text('Tus conversaciones', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+    SizedBox(height: 14),
+    EmptyPanel(icon: Icons.forum_outlined, title: 'Todavía no hay chats', detail: 'Tus conversaciones aparecerán aquí cuando la mensajería real esté implementada.'),
+  ]));
+}
+
+class ContactsPage extends StatelessWidget {
+  const ContactsPage({super.key});
+  @override
+  Widget build(BuildContext context) => const PageFrame(title: 'Contactos', subtitle: 'Personas con las que te conectas.', child: EmptyPanel(icon: Icons.people_outline, title: 'Tu lista está vacía', detail: 'Los contactos, invitaciones, QR e identificadores únicos se implementarán en una fase posterior.'));
+}
+
+class NetworkPage extends StatelessWidget {
+  const NetworkPage({super.key});
+  @override
+  Widget build(BuildContext context) => const PageFrame(title: 'Red NEXO', subtitle: 'Conexiones y rutas disponibles.', child: Column(children: [
+    NetworkTile(icon: Icons.wifi_rounded, name: 'Internet', detail: 'Preparado para integración'),
+    NetworkTile(icon: Icons.bluetooth_rounded, name: 'Bluetooth', detail: 'No conectado'),
+    NetworkTile(icon: Icons.hub_rounded, name: 'Nodos cercanos', detail: 'Función planificada'),
+    SizedBox(height: 16),
+    NoticeCard(),
+  ]));
+}
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+  @override
+  Widget build(BuildContext context) => const PageFrame(title: 'Ajustes', subtitle: 'Controla tu experiencia NEXO RED.', child: Column(children: [
+    SettingTile(icon: Icons.person_outline, title: 'Perfil', detail: 'Identidad y datos de tu cuenta'),
+    SettingTile(icon: Icons.lock_outline, title: 'Privacidad y seguridad', detail: 'Cifrado y permisos pendientes'),
+    SettingTile(icon: Icons.storage_outlined, title: 'Almacenamiento', detail: 'Archivos y datos locales'),
+    SettingTile(icon: Icons.notifications_outlined, title: 'Notificaciones', detail: 'Preferencias de alertas'),
+    SettingTile(icon: Icons.info_outline, title: 'Acerca de NEXO RED', detail: 'Versión inicial 0.1.0'),
+  ]));
+}
+
+class NoticeCard extends StatelessWidget {
+  const NoticeCard({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(color: const Color(0xFFEAF0FF), borderRadius: BorderRadius.circular(20)),
+    child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(Icons.info_outline_rounded, color: Color(0xFF3558CE)),
+      SizedBox(width: 12),
+      Expanded(child: Text('Versión de desarrollo: esta interfaz todavía no envía mensajes ni establece conexiones. No se simulan entregas ni cifrado.', style: TextStyle(height: 1.4, color: Color(0xFF263B78)))),
+    ]),
+  );
+}
+
+class EmptyPanel extends StatelessWidget {
+  final IconData icon;
+  final String title, detail;
+  const EmptyPanel({super.key, required this.icon, required this.title, required this.detail});
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+    child: Column(children: [
+      Icon(icon, size: 42, color: const Color(0xFF7182B7)),
+      const SizedBox(height: 14),
+      Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 7),
+      Text(detail, textAlign: TextAlign.center, style: const TextStyle(color: Colors.blueGrey, height: 1.4)),
+    ]),
+  );
+}
+
+class NetworkTile extends StatelessWidget {
+  final IconData icon;
+  final String name, detail;
+  const NetworkTile({super.key, required this.icon, required this.name, required this.detail});
+  @override
+  Widget build(BuildContext context) => Card(
+    color: Colors.white,
+    child: ListTile(
+      leading: CircleAvatar(backgroundColor: const Color(0xFFEAF0FF), child: Icon(icon, color: const Color(0xFF4268F5))),
+      title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(detail),
+    ),
+  );
+}
+
+class SettingTile extends StatelessWidget {
+  final IconData icon;
+  final String title, detail;
+  const SettingTile({super.key, required this.icon, required this.title, required this.detail});
+  @override
+  Widget build(BuildContext context) => Card(
+    color: Colors.white,
+    margin: const EdgeInsets.only(bottom: 10),
+    child: ListTile(
+      leading: Icon(icon, color: const Color(0xFF4268F5)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(detail),
+      trailing: const Icon(Icons.chevron_right_rounded),
+    ),
+  );
+}
