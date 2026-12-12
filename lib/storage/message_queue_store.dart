@@ -35,7 +35,7 @@ class MessageQueueStore {
     return decoded
         .whereType<Map<String, dynamic>>()
         .map(QueuedMessage.fromJson)
-        .toList(growable: false);
+        .toList(growable: true);
   }
 
   /// Returns messages that are waiting for a transport adapter.
