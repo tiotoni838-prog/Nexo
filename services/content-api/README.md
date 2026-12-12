@@ -53,13 +53,15 @@ Actualizaciones screen.
 
 ## Deploy
 
-1. Create a Cloudflare KV namespace.
+1. Create a Cloudflare KV namespace and R2 bucket.
 2. Replace the KV namespace ID in `wrangler.toml`.
 3. Run `npx wrangler secret put ADMIN_TOKEN` and provide a long random secret.
 4. Run `npx wrangler deploy`.
 5. Set `NEXO_API_BASE_URL` in Flutter builds to the deployed Worker origin,
    for example `https://nexo-red-content.example.workers.dev`.
 6. Configure the Discord bot with the same API URL and admin token.
+
+Discord image attachments are copied into the R2 bucket, so the app does not depend on temporary Discord attachment URLs. Only JPEG, PNG and WebP images up to 5 MB are accepted. The public media route serves the stored image.
 
 The KV index is suitable for a small announcement feed. For high traffic or
 multiple simultaneous publishers, move the index to a transactional database
