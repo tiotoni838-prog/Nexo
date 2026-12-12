@@ -23,4 +23,4 @@ NEXO RED busca comunicación multiplataforma con arquitectura local-first. Cada 
 - La agenda y la identidad usan SharedPreferences como almacenamiento provisional; todavía no equivalen a una base de datos cifrada/transaccional.
 
 ## Componentes todavía no conectados
-No hay actualmente un protocolo de cifrado E2E implementado, ni un servidor relay, ni adaptadores Bluetooth/Wi-Fi/Internet conectados a la cola. La interfaz debe mantener esos estados como no disponibles hasta que exista implementación y prueba real.
+No hay actualmente un protocolo de cifrado E2E propio, servidor relay de Internet ni recepción integrada que valide y persista mensajes entrantes. El adaptador Nearby existe, pero aún debe conectarse al flujo de conversación y probarse en hardware real. La Web no dispone de transporte BLE Nearby. La interfaz debe mantener como no disponibles las funciones que aún no estén conectadas y verificadas.
