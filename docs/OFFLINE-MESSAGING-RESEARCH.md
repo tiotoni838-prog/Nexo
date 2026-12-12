@@ -107,3 +107,39 @@ correspondiente y verificable.
 - Obtener permisos explícitos antes de convertir un dispositivo en repetidor.
 - Ejecutar pruebas entre dispositivos físicos de todas las familias soportadas.
 - No prometer funcionamiento continuo en segundo plano cuando el sistema lo impida.
+
+## Primera integración nativa: Nearby session transport
+
+Se incorporó `nearby: ^0.2.0` y el adaptador
+`NearbySessionTransport`. El adaptador envía el sobre versionado de un mensaje
+ya cifrado a través de una sesión Nearby establecida. No inicia automáticamente
+el descubrimiento ni acepta conexiones entrantes; esa decisión debe permanecer
+bajo control explícito del usuario.
+
+Reglas de seguridad de esta integración:
+- Usar sesiones `SecurityMode.pinVerification` y comparar el PIN/SAS en ambos
+  dispositivos antes de aceptar la conexión.
+- No usar `SecurityMode.autoAccept` para conversaciones privadas.
+- No usar `BroadcastChannel` para mensajes privados: esos datagramas no están
+  cifrados ni autenticados por Nearby.
+- El ID/nombre anunciado por Bluetooth no prueba la identidad de un contacto.
+- La finalización de `sendBytes` solo indica aceptación por la sesión local;
+  no se convierte en confirmación de entrega ni de lectura.
+- El contenido que entra al adaptador debe estar cifrado por la capa de mensajes
+  antes de construir el sobre.
+
+Configuración nativa necesaria antes de habilitar el transporte:
+- Android: permisos Bluetooth, red local y multicast indicados por la
+  documentación del paquete; solicitar permisos de ejecución en versiones que
+  lo requieran.
+- iOS/iPadOS: descripciones de uso Bluetooth y red local, y servicio Bonjour
+  `_nexo-red._tcp` en `NSBonjourServices`.
+- macOS: los mismos permisos, más entitlements de cliente/servidor de red y
+  Bluetooth.
+- Windows/Linux: instalar los componentes y permisos de Bluetooth del sistema;
+  Linux opera como central BLE, no como periférico según la matriz del paquete.
+
+El paquete Nearby no soporta Web para BLE/broadcast. La compilación web debe
+mantener este adaptador fuera del grafo de imports de la plataforma web mediante
+imports condicionales y un stub que informe transporte no disponible. La
+disponibilidad real debe probarse con dispositivos físicos de cada plataforma.
