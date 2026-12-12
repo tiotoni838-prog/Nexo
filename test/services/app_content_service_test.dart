@@ -75,11 +75,43 @@ void main() {
     service.close();
   });
 
-  test('keeps app startup independent when API is not configured', () async {
-    final service = AppContentService(baseUrl: '');
+  test('checks the public GitHub release when the content API is not configured', () async {
+    final client = MockClient((request) async {
+      expect(request.url.toString(),
+          'https://api.github.com/repos/tiotoni838-prog/Nexo/releases/tags/nexo-red-latest');
+      expect(request.headers['user-agent'], 'NEXO-RED-App');
+      return http.Response(
+        jsonEncode({
+          'body': 'Descarga NEXO RED.\nNEXO_RED_VERSION=0.3.0\nNEXO_RED_BUILD=3',
+          'published_at': '2026-12-12T22:00:00Z',
+          'assets': [
+            {
+              'name': 'NEXO-RED-Android.apk',
+              'browser_download_url':
+                  'https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/NEXO-RED-Android.apk',
+            },
+          ],
+        }),
+        200,
+      );
+    });
+    final service = AppContentService(client: client, baseUrl: '');
 
     expect(service.isConfigured, isFalse);
     expect(await service.fetchNews(), isEmpty);
+    final release = await service.fetchLatestRelease(platform: 'android');
+    expect(release?.version, '0.3.0');
+    expect(release?.buildNumber, 3);
+    expect(release?.downloadUrl,
+        'https://github.com/tiotoni838-prog/Nexo/releases/download/nexo-red-latest/NEXO-RED-Android.apk');
+    service.close();
+  });
+
+  test('does not offer an unsigned iOS release from public GitHub assets', () async {
+    final client = MockClient((request) async {
+      fail('iOS must not request an unsigned public installer.');
+    });
+    final service = AppContentService(client: client, baseUrl: '');
     expect(await service.fetchLatestRelease(platform: 'ios'), isNull);
     service.close();
   });
