@@ -81,7 +81,8 @@ const command = new SlashCommandBuilder()
             { name: 'iPhone/iPad', value: 'ios' },
             { name: 'Windows', value: 'windows' },
             { name: 'Linux', value: 'linux' },
-            { name: 'macOS', value: 'macos' }))
+            { name: 'macOS', value: 'macos' },
+            { name: 'Web', value: 'web' }))
         .addStringOption((o) => o.setName('version').setDescription('Ej. 0.2.0').setRequired(true))
         .addIntegerOption((o) => o.setName('build').setDescription('Número de compilación').setMinValue(1).setRequired(true))
         .addStringOption((o) => o.setName('descarga').setDescription('URL HTTPS del instalador').setRequired(true))
@@ -127,6 +128,23 @@ client.on('interactionCreate', async (interaction) => {
         (scheduled ? 'Publicación programada.' : 'Ya puede aparecer en la app.') +
         (expiry ? ' Expira: ' + expiry + '.' : ' Permanecerá hasta que la elimines.'),
       );
+      return;
+    }
+
+    if (group === 'noticia' && sub === 'listar') {
+      const result = await api('/v1/admin/news');
+      const items = (result.items || []).slice(0, 8);
+      if (items.length === 0) {
+        await interaction.editReply('No hay noticias guardadas.');
+      } else {
+        const lines = items.map((item) =>
+          'ID: ' + item.id + '\n' +
+          item.title + ' [' + item.category + ']\n' +
+          'Publicación: ' + item.publishedAt +
+          (item.expiresAt ? ' · Expira: ' + item.expiresAt : ' · Sin expiración')
+        );
+        await interaction.editReply(lines.join('\n\n').slice(0, 1900));
+      }
       return;
     }
 
