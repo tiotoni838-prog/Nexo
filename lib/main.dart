@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'domain/contact.dart';
 import 'domain/device_identity.dart';
-import 'storage/contact_store.dart';
-import 'storage/device_identity_store.dart';
 import 'services/nearby_discovery_controller_stub.dart'
     if (dart.library.io) 'services/nearby_discovery_controller.dart' as nearby_platform;
+import 'storage/contact_store.dart';
+import 'storage/device_identity_store.dart';
 
 void main() => runApp(const NexoRedApp());
 
