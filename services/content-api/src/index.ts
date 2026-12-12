@@ -175,7 +175,7 @@ export default {
       const existing = await env.NEWS.get<Record<string, unknown>>("news:item:" + id, "json");
       const imageUrl = existing?.imageUrl;
       if (typeof imageUrl === "string") {
-        const mediaPath = new URL(imageUrl).pathname.match(/^\\/media\\/([a-f0-9-]+\\.(?:jpg|png|webp))$/i);
+        const mediaPath = new URL(imageUrl).pathname.match(/^\/media\/([a-f0-9-]+\.(?:jpg|png|webp))$/i);
         if (mediaPath) await env.ASSETS.delete(mediaPath[1]);
       }
       await env.NEWS.delete("news:item:" + id);
