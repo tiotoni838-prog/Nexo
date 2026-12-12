@@ -1,14 +1,41 @@
 # Desarrollo
 
 ## Requisitos
-Flutter SDK estable y toolchains nativas para cada plataforma.
+
+- Flutter SDK estable (Dart 3.13 o superior).
+- Toolchains nativas: Android SDK/Gradle, Xcode para iOS/macOS, Visual Studio
+  para Windows y GTK/Clang para Linux.
+- Python 3 para configurar permisos nativos en proyectos generados.
 
 ## Preparación
-1. Ejecutar flutter create con plataformas Android, iOS, Windows, Linux y macOS.
-2. Ejecutar flutter pub get.
-3. Ejecutar flutter analyze.
-4. Ejecutar flutter test.
 
-Para compilar iOS se requiere macOS y Xcode. En cada sistema anfitrión solo se compilan las plataformas soportadas por sus herramientas nativas.
+Desde la raíz del repositorio:
 
-La app actual contiene navegación y pantallas iniciales de Chats, Contactos, Red y Ajustes. No implementa mensajería ni conexiones reales.
+```bash
+flutter create --platforms=android,ios,web,windows,linux,macos .
+python tool/configure_nearby_platforms.py
+flutter pub get
+dart format .
+flutter analyze
+flutter test
+```
+
+Para compilar iOS se requiere macOS y Xcode. Cada sistema anfitrión solo
+compila las plataformas soportadas por sus herramientas nativas.
+
+## Transporte cercano
+
+La pantalla Red inicia descubrimiento Nearby híbrido y solicita permisos.
+En Android 12+ se solicitan Bluetooth Scan/Connect/Advertise; Android 17
+también requiere permiso de red local. En iOS se solicita Bluetooth. En
+macOS se usan los entitlements generados por el script.
+
+La conexión exige comparar el PIN/SAS en ambos dispositivos y aceptar la
+solicitud. La bandeja guarda sobres cifrados entrantes; no los descifra ni
+autentica una identidad permanente. No enviar texto plano por el adaptador.
+
+## Web
+
+Web utiliza una importación condicional que excluye la biblioteca Nearby
+nativa. El cliente Web puede compilar, pero no ofrece la conexión Bluetooth
+Nearby; necesita un transporte de Internet independiente.
