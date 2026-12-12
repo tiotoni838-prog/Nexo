@@ -1,6 +1,6 @@
 import '../domain/message.dart';
 import '../domain/transport.dart';
-import '../storage/message_queue_store.dart';
+import '../storage/message_queuestore.dart';
 
 /// Attempts to hand queued ciphertext to the first available transport.
 ///
@@ -10,11 +10,11 @@ class OutboxDispatcher {
   OutboxDispatcher({
     required MessageQueueStore store,
     required List<TransportAdapter> transports,
-  })  : _store = store,
-        _transports = List.unmodifiable(transports);
+  })  : store = store,
+        transports = List.unmodifiable(transports);
 
-  final MessageQueueStore _store;
-  final List<TransportAdapter> _transports;
+  final MessageQueueStore store;
+  final List<TransportAdapter> transports;
   bool _running = false;
 
   Future<OutboxDispatchReport> dispatchPending() async {
@@ -37,7 +37,7 @@ class OutboxDispatcher {
       for (final entry in pending) {
         var handedOff = false;
         var persistenceFailedThisEntry = false;
-        for (final transport in _transports) {
+        for (final transport in transports) {
           attempted++;
           TransportSendResult result;
           try {
