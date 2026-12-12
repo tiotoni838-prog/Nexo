@@ -101,7 +101,7 @@ class MessageInboxStore {
         }
       });
 
-  Future<void> _serialize<T>(Future<T> Function() operation) {
+  Future<T> _serialize<T>(Future<T> Function() operation) {
     final result = _writeTail.then((_) => operation());
     _writeTail = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
     return result;
