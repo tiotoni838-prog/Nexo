@@ -44,7 +44,7 @@ jobs:
       - run: flutter create --platforms=android .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build apk --debug --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
+      - run: flutter build apk --debug --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
 
   build-ios:
     runs-on: macos-latest
@@ -56,7 +56,7 @@ jobs:
       - run: flutter create --platforms=ios .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build ios --no-codesign --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
+      - run: flutter build ios --no-codesign --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
 
   build-desktop:
     strategy:
@@ -80,7 +80,7 @@ jobs:
       - run: flutter create --platforms=${{ matrix.target }} .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build ${{ matrix.target }} --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
+      - run: flutter build ${{ matrix.target }} --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
 
   build-web:
     runs-on: ubuntu-latest
@@ -92,7 +92,7 @@ jobs:
       - run: flutter create --platforms=web .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build web --release --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
+      - run: flutter build web --release --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
 
   content-api-check:
     name: Content API type check
