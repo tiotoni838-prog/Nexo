@@ -121,10 +121,12 @@ jobs:
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
       - run: flutter build web --release
+      - name: Package Web bundle
+        run: cd build && zip -r ../nexo-red-web.zip web
       - uses: actions/upload-artifact@v4
         with:
           name: nexo-red-web
-          path: build/web/
+          path: nexo-red-web.zip
           if-no-files-found: error
           retention-days: 30
 
