@@ -8,6 +8,7 @@ import 'services/nearby_discovery_controller_stub.dart'
     if (dart.library.io) 'services/nearby_discovery_controller.dart' as nearby_platform;
 import 'storage/contact_store.dart';
 import 'storage/device_identity_store.dart';
+import 'storage/message_inbox_store.dart';
 
 void main() => runApp(const NexoRedApp());
 
@@ -78,16 +79,96 @@ class PageFrame extends StatelessWidget {
   );
 }
 
-class ChatsPage extends StatelessWidget {
+class ChatsPage extends StatefulWidget {
   const ChatsPage({super.key});
+
   @override
-  Widget build(BuildContext context) => const PageFrame(title: 'NEXO RED', subtitle: 'Tu comunicación, conectada.', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
-    NoticeCard(),
-    SizedBox(height: 24),
-    Text('Tus conversaciones', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-    SizedBox(height: 14),
-    EmptyPanel(icon: Icons.forum_outlined, title: 'Todavía no hay chats', detail: 'Tus conversaciones aparecerán aquí cuando la mensajería real esté implementada.'),
-  ]));
+  State<ChatsPage> createState() => _ChatsPageState();
+}
+
+class _ChatsPageState extends State<ChatsPage> {
+  late Future<List<InboxMessage>> _messages = _loadMessages();
+
+  Future<List<InboxMessage>> _loadMessages() async {
+    final identity = await DeviceIdentityStore().getOrCreate();
+    return MessageInboxStore(localDeviceId: identity.deviceId).getAll();
+  }
+
+  void _refresh() => setState(() => _messages = _loadMessages());
+
+  @override
+  Widget build(BuildContext context) => PageFrame(
+        title: 'NEXO RED',
+        subtitle: 'Tu comunicación, conectada.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const NoticeCard(),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Tus conversaciones', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                ),
+                IconButton(
+                  tooltip: 'Actualizar',
+                  onPressed: _refresh,
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            FutureBuilder<List<InboxMessage>>(
+              future: _messages,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: Padding(
+                    padding: EdgeInsets.all(28),
+                    child: CircularProgressIndicator(),
+                  ));
+                }
+                if (snapshot.hasError) {
+                  return EmptyPanel(
+                    icon: Icons.error_outline_rounded,
+                    title: 'No se pudo cargar la bandeja',
+                    detail: snapshot.error.toString(),
+                  );
+                }
+                final messages = snapshot.data ?? const <InboxMessage>[];
+                if (messages.isEmpty) {
+                  return const EmptyPanel(
+                    icon: Icons.forum_outlined,
+                    title: 'Todavía no hay mensajes',
+                    detail: 'Cuando recibas un sobre cifrado por una conexión cercana, aparecerá aquí.',
+                  );
+                }
+                return Column(
+                  children: messages.reversed.map((entry) => Card(
+                    color: Colors.white,
+                    child: ListTile(
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.lock_outline_rounded),
+                      ),
+                      title: const Text('Sobre cifrado recibido'),
+                      subtitle: Text(
+                        'ID: ${entry.envelope.message.id}\n'
+                        'Remitente sin verificar · ${entry.envelope.message.ciphertext.length} bytes',
+                      ),
+                      isThreeLine: true,
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  )).toList(),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Los sobres se conservan cifrados. El contenido no se muestra hasta integrar y verificar el cifrado de extremo a extremo.',
+              style: TextStyle(fontSize: 12, color: Colors.blueGrey, height: 1.4),
+            ),
+          ],
+        ),
+      );
 }
 
 class ContactsPage extends StatefulWidget {
