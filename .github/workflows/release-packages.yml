@@ -109,11 +109,14 @@ jobs:
         run: |
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath nexo-red-windows.zip
           choco install innosetup -y
+          $versionLine = (Select-String -Path pubspec.yaml -Pattern '^version:' | Select-Object -First 1).Line
+          $appVersion = (($versionLine -replace '^version:\s*', '').Split('+')[0])
+          if (-not $appVersion) { throw "Could not read app version from pubspec.yaml." }
           $issContent = @'
           [Setup]
           AppId={{D0F2D29A-2C87-4E5C-9A8A-8B9E1C3D5F71}}
           AppName=NEXO RED
-          AppVersion=0.2.0
+          AppVersion=__NEXO_APP_VERSION__
           DefaultDirName={autopf}\NEXO RED
           DefaultGroupName=NEXO RED
           OutputDir=.
@@ -130,13 +133,19 @@ jobs:
           [Run]
           Filename: "{app}\nexo_red.exe"; Description: "Iniciar NEXO RED"; Flags: postinstall nowait skipifsilent
           '@
+          $issContent = $issContent.Replace('AppVersion=__NEXO_APP_VERSION__', "AppVersion=$appVersion")
           Set-Content -Encoding UTF8 nexo-red.iss -Value $issContent
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" nexo-red.iss
       - name: Package Linux app
         if: matrix.target == 'linux'
         run: |
           tar -czf nexo-red-linux.tar.gz -C build/linux/x64/release bundle
-          VERSION="0.2.0"
+          VERSION_LINE="$(sed -n 's/^version: //p' pubspec.yaml | head -n 1)"
+          VERSION="${VERSION_LINE%%+*}"
+          if [[ -z "$VERSION" ]]; then
+            echo "::error::Could not read app version from pubspec.yaml."
+            exit 1
+          fi
           mkdir -p nexo-red-deb/DEBIAN nexo-red-deb/opt/nexo-red nexo-red-deb/usr/bin nexo-red-deb/usr/share/applications
           cp -a build/linux/x64/release/bundle/. nexo-red-deb/opt/nexo-red/
           cat > nexo-red-deb/DEBIAN/control <<EOF
