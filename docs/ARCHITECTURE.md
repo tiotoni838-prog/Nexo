@@ -16,4 +16,11 @@ NEXO RED busca comunicación multiplataforma con arquitectura local-first. Cada 
 - Nodos repetidores requieren consentimiento, autenticación y revocación.
 - Sin ruta física o nodo intermedio no se pueden transportar mensajes a distancia.
 
-Esta versión solo contiene una interfaz inicial; las capas descritas son objetivos, no funciones ya implementadas.
+## Componentes locales implementados
+- Identificador aleatorio persistente por instalación, sin valor de autenticación.
+- Agenda local de contactos con validación y deduplicación por dirección.
+- Cola local de sobres ya cifrados y codec de sobre versionado con límites de tamaño.
+- La agenda y la identidad usan SharedPreferences como almacenamiento provisional; todavía no equivalen a una base de datos cifrada/transaccional.
+
+## Componentes todavía no conectados
+No hay actualmente un protocolo de cifrado E2E implementado, ni un servidor relay, ni adaptadores Bluetooth/Wi-Fi/Internet conectados a la cola. La interfaz debe mantener esos estados como no disponibles hasta que exista implementación y prueba real.
