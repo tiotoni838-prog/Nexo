@@ -1,32 +1,43 @@
 # Hoja de ruta
 
-## Fase 0 — Base
+## Fase 0 — Base de desarrollo
 - [x] Rama de desarrollo y README.
 - [x] Interfaz Flutter inicial.
-- [ ] CI y análisis estático.
+- [x] Contratos de dominio para mensajes cifrados y adaptadores de transporte.
+- [x] Pruebas unitarias iniciales del modelo de mensajes.
+- [x] CI para análisis, pruebas y compilaciones Android, iOS, Windows, Linux, macOS y Web.
+- [ ] Obtener una ejecución CI completamente verde y corregir cualquier fallo.
 
 ## Fase 1 — Fundamentos locales
-- [ ] Modelos de identidad, contacto y conversación.
-- [ ] Persistencia local y migraciones.
+- [ ] Identidad local por dispositivo.
+- [ ] Persistencia cifrada, migraciones y recuperación.
+- [ ] Cola de salida persistente, deduplicación y expiración.
+- [ ] Gestión de contactos y conversaciones.
 
 ## Fase 2 — Seguridad
-- [ ] Protocolo E2EE revisado.
-- [ ] Gestión de claves y verificación de dispositivos.
+- [ ] Seleccionar protocolos criptográficos auditados.
+- [ ] Intercambio autenticado de claves y verificación de dispositivos.
+- [ ] Cifrado de extremo a extremo y recibos firmados.
+- [ ] Revisión de amenazas y pruebas de seguridad.
 
 ## Fase 3 — Mensajería
-- [ ] Transporte por Internet.
-- [ ] Confirmaciones verificables y sincronización.
+- [ ] Adaptador de transporte por Internet.
+- [ ] Sincronización y confirmaciones verificables.
+- [ ] Reintentos, control de duplicados y conflictos.
 
-## Fase 4 — Multimedia y llamadas
-- [ ] Adjuntos y notas de voz.
-- [ ] Llamadas según capacidades de plataforma.
+## Fase 4 — Comunicación sin Internet
+- [ ] Adaptador de proximidad para Android.
+- [ ] Evaluar y probar APIs compatibles para iOS y escritorio.
+- [ ] Nodos voluntarios store-and-forward.
+- [ ] Pruebas reales entre dispositivos y distancias documentadas.
 
-## Fase 5 — Red local
-- [ ] Descubrimiento autorizado.
-- [ ] Nodos opt-in y store-and-forward real.
+## Fase 5 — Multimedia y llamadas
+- [ ] Adjuntos cifrados y notas de voz.
+- [ ] Llamadas según las capacidades reales de cada plataforma.
 
 ## Fase 6 — Distribución
-- [ ] Matriz de compatibilidad probada.
-- [ ] Firmas y empaquetado por plataforma.
+- [ ] Matriz de compatibilidad verificada.
+- [ ] Firmas, empaquetado y publicación por plataforma.
+- [ ] Actualizaciones seguras y notas de versión.
 
 Una función no se marca como terminada sin implementación y pruebas reproducibles.
