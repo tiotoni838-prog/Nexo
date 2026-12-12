@@ -8,10 +8,9 @@ import '../storage/message_queuestore.dart';
 /// deliberately never marks a message delivered or read.
 class OutboxDispatcher {
   OutboxDispatcher({
-    required MessageQueueStore store,
+    required this.store,
     required List<TransportAdapter> transports,
-  })  : store = store,
-        transports = List.unmodifiable(transports);
+  }) : transports = List.unmodifiable(transports);
 
   final MessageQueueStore store;
   final List<TransportAdapter> transports;
