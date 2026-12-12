@@ -93,3 +93,31 @@ jobs:
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
       - run: flutter build web --release --dart-define=NEXO_API_BASE_URL=$NEXO_API_BASE_URL
+
+  content-api-check:
+    name: Content API type check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/content-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+
+  discord-publisher-check:
+    name: Discord publisher syntax check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/discord-publisher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run check
