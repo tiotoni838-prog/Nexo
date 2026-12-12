@@ -90,7 +90,7 @@ void main() {
     });
 
     test('does not offer an older release', () {
-      final release = AppRelease(
+      const release = AppRelease(
         version: '1.2.0',
         buildNumber: 12,
         downloadUrl: 'https://downloads.example.com/nexo.apk',
