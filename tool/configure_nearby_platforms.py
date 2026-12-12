@@ -17,19 +17,6 @@ ET.register_namespace("android", ANDROID_NS)
 
 
 
-def android_compile_sdk() -> None:
-    path = ROOT / "android/app/build.gradle.kts"
-    if not path.exists():
-        return
-    source = path.read_text(encoding="utf-8")
-    source = re.sub(
-        r"compileSdk\s*=\s*flutter\.compileSdkVersion",
-        "compileSdk = 37",
-        source,
-    )
-    path.write_text(source, encoding="utf-8")
-
-
 def android_manifest() -> None:
     path = ROOT / "android/app/src/main/AndroidManifest.xml"
     if not path.exists():
@@ -45,7 +32,6 @@ def android_manifest() -> None:
         ("android.permission.ACCESS_NETWORK_STATE", {}),
         ("android.permission.ACCESS_WIFI_STATE", {}),
         ("android.permission.CHANGE_WIFI_MULTICAST_STATE", {}),
-        ("android.permission.ACCESS_LOCAL_NETWORK", {}),
         ("android.permission.BLUETOOTH_SCAN", {"usesPermissionFlags": "neverForLocation"}),
         ("android.permission.BLUETOOTH_ADVERTISE", {}),
         ("android.permission.BLUETOOTH_CONNECT", {}),
@@ -138,7 +124,6 @@ def macos_entitlements() -> None:
 
 
 if __name__ == "__main__":
-    android_compile_sdk()
     android_manifest()
     update_plist(ROOT / "ios/Runner/Info.plist")
     enable_ios_bluetooth_permission()
