@@ -14,10 +14,9 @@ import '../domain/transport.dart';
 /// encryption of message content, or delivery-receipt verification.
 class NearbySessionTransport implements TransportAdapter {
   NearbySessionTransport({
-    required NearbyService service,
-    required String peerId,
-  })  : service = service,
-        peerId = peerId;
+    required this.service,
+    required this.peerId,
+  });
 
   final NearbyService service;
   final String peerId;
