@@ -45,7 +45,7 @@ una URL temporal de Discord.
 
 ## Configuración de compilación
 
-El cliente Flutter recibe la URL pública del Worker mediante el define
+Después de publicar los paquetes, el workflow de GitHub puede registrar automáticamente los manifiestos Android, Windows, Linux y macOS usando `NEXO_API_BASE_URL` y el secreto `NEXO_ADMIN_TOKEN`. iOS no se registra hasta disponer de un paquete firmado e instalable.\n\nEl cliente Flutter recibe la URL pública del Worker mediante el define
 NEXO_API_BASE_URL. Los workflows usan la variable de repositorio de GitHub
 con ese nombre. Sin ella, el cliente sigue iniciando y las secciones muestran
 que el servicio aún no está configurado.

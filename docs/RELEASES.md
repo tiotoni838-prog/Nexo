@@ -40,7 +40,7 @@ Un iPhone físico requiere una aplicación firmada y un perfil de aprovisionamie
 
 La app consulta el manifiesto de la plataforma mediante Content API y muestra una opción de descarga cuando encuentra un build más nuevo. No instala de forma silenciosa: Android y los sistemas de escritorio requieren que el usuario confirme la instalación. iOS debe usar su canal oficial de distribución.
 
-Para que el aviso funcione, el Content API debe desplegarse y `NEXO_API_BASE_URL` debe configurarse como variable del repositorio antes de compilar.
+Para que el aviso funcione, el Content API debe desplegarse, `NEXO_API_BASE_URL` debe configurarse como variable y `NEXO_ADMIN_TOKEN` debe estar guardado como secreto del repositorio. Tras publicar los assets, GitHub Actions registra automáticamente manifiestos Android, Windows, Linux y macOS. iOS se añadirá cuando exista una versión firmada y distribuible.
 
 ## Calidad y compatibilidad
 
