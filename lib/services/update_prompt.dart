@@ -66,6 +66,7 @@ Future<void> checkForOptionalUpdate(BuildContext context) async {
 }
 
 String nexoPlatformName(TargetPlatform platform) {
+  if (kIsWeb) return 'web';
   switch (platform) {
     case TargetPlatform.android:
       return 'android';
