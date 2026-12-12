@@ -7,9 +7,10 @@ en la aplicación mediante NEXO RED Content API.
 
 - /nexo noticia publicar: título, texto, categoría, imagen adjunta opcional,
   enlace HTTPS, fecha programada y fecha de expiración opcional.
+- /nexo noticia listar: muestra IDs y fechas de las noticias guardadas.
 - /nexo noticia eliminar: elimina una noticia por su ID.
 - /nexo version publicar: versión, build, URL de descarga y notas para Android,
-  iPhone/iPad, Windows, Linux o macOS.
+  iPhone/iPad, Windows, Linux, macOS o Web.
 
 Solo los administradores del servidor pueden usar los comandos. Las imágenes adjuntas JPEG, PNG o WebP de hasta 5 MB se copian al almacenamiento de NEXO RED para que no dependan de enlaces temporales de Discord.\n\nSi no indicas expiración, la noticia permanece hasta que la elimines. Si
 programas una fecha futura, no aparece en la aplicación hasta esa fecha.
