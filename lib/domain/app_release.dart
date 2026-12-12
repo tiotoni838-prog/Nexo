@@ -62,3 +62,13 @@ int compareVersions(String left, String right) {
   }
   return 0;
 }
+
+bool isReleaseNewer(
+  AppRelease release, {
+  required String currentVersion,
+  required int currentBuild,
+}) {
+  final comparison = compareVersions(release.version, currentVersion);
+  return comparison > 0 ||
+      (comparison == 0 && release.buildNumber > currentBuild);
+}
