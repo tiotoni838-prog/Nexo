@@ -49,7 +49,7 @@ class NearbyInboxReceiver {
         if (_events.isClosed) return;
         _events.add(InboxReceiveEvent(error: error));
       }
-    }, onError: (Object error, StackTrace stackTrace) {
+    }, onError: (Object error) {
       if (!_events.isClosed) {
         _events.add(InboxReceiveEvent(error: error));
       }
