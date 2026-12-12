@@ -19,7 +19,8 @@ class MessageInboxStore {
         _clock = clock ?? DateTime.now;
 
   static const _storageKey = 'nexo_red.encrypted_inbox.v1';
-  static const maxMessages = 1000;
+  static const maxMessages = 500;
+  static const maxInboxBytes = 5 * 1024 * 1024;
 
   final String localDeviceId;
   final SharedPreferences? _preferencesOverride;
@@ -68,8 +69,13 @@ class MessageInboxStore {
       if (entries.any((entry) => entry.envelope.message.id == envelope.message.id)) {
         return InboxInsertResult.duplicate;
       }
-      if (entries.length >= maxMessages) {
-        throw StateError('Inbox is full; export or remove messages before continuing.');
+      final currentBytes = entries.fold<int>(
+        0,
+        (total, entry) => total + entry.envelope.encode().length,
+      );
+      if (entries.length >= maxMessages ||
+          currentBytes + envelope.encode().length > maxInboxBytes) {
+        throw StateError('Inbox storage limit reached; export or remove messages before continuing.');
       }
       entries.add(InboxMessage(
         envelope: envelope,
