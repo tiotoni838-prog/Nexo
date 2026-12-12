@@ -23,6 +23,7 @@ class OutboxDispatcher {
         attempted: 0,
         accepted: 0,
         deferred: 0,
+        persistenceFailures: 0,
         alreadyRunning: true,
       );
     }
@@ -30,32 +31,44 @@ class OutboxDispatcher {
     var attempted = 0;
     var accepted = 0;
     var deferred = 0;
+    var persistenceFailures = 0;
     try {
       final pending = await _store.getReadyToSend();
       for (final entry in pending) {
         var handedOff = false;
         for (final transport in _transports) {
           attempted++;
+          TransportSendResult result;
           try {
-            final result = await transport.send(entry.message);
-            if (!result.accepted) continue;
+            result = await transport.send(entry.message);
+          } catch (_) {
+            // A failed route may be followed by another independent route.
+            continue;
+          }
+          if (!result.accepted) continue;
+
+          // Do not try another route after acceptance: doing so could create
+          // duplicate deliveries if persisting this state temporarily fails.
+          try {
             await _store.setState(
               entry.message.id,
               MessageDeliveryState.acceptedByTransport,
             );
             accepted++;
             handedOff = true;
-            break;
           } catch (_) {
-            // A temporary route failure must not discard the queued message.
+            persistenceFailures++;
+            deferred++;
           }
+          break;
         }
-        if (!handedOff) deferred++;
+        if (!handedOff && persistenceFailures == 0) deferred++;
       }
       return OutboxDispatchReport(
         attempted: attempted,
         accepted: accepted,
         deferred: deferred,
+        persistenceFailures: persistenceFailures,
       );
     } finally {
       _running = false;
@@ -68,11 +81,13 @@ class OutboxDispatchReport {
     required this.attempted,
     required this.accepted,
     required this.deferred,
+    this.persistenceFailures = 0,
     this.alreadyRunning = false,
   });
 
   final int attempted;
   final int accepted;
   final int deferred;
+  final int persistenceFailures;
   final bool alreadyRunning;
 }
