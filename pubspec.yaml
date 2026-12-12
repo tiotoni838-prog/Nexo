@@ -12,6 +12,8 @@ dependencies:
   uuid: ^4.5.1
   material_ui: ^1.13.0
   nearby: ^0.2.0
+  permission_handler: ^13.1.1
+  device_info_plus: ^13.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
