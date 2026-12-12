@@ -50,6 +50,28 @@ def android_manifest() -> None:
     tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
+def android_minimum_sdk() -> None:
+    """Declare Android 10 (API 29) as the minimum supported OS."""
+    candidates = (
+        ROOT / "android/app/build.gradle.kts",
+        ROOT / "android/app/build.gradle",
+    )
+    for path in candidates:
+        if not path.exists():
+            continue
+        source = path.read_text(encoding="utf-8")
+        source = re.sub(
+            r"minSdk\s*=\s*flutter\.minSdkVersion",
+            "minSdk = 29",
+            source,
+        )
+        source = re.sub(
+            r"minSdkVersion\s+flutter\.minSdkVersion",
+            "minSdkVersion 29",
+            source,
+        )
+        path.write_text(source, encoding="utf-8")
+
 def update_plist(path: Path, *, macos: bool = False) -> None:
     if not path.exists():
         return
@@ -125,6 +147,7 @@ def macos_entitlements() -> None:
 
 if __name__ == "__main__":
     android_manifest()
+    android_minimum_sdk()
     update_plist(ROOT / "ios/Runner/Info.plist")
     enable_ios_bluetooth_permission()
     update_plist(ROOT / "macos/Runner/Info.plist", macos=True)
