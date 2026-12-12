@@ -1,5 +1,6 @@
 export interface Env {
   NEWS: KVNamespace;
+  ASSETS: R2Bucket;
   ADMIN_TOKEN: string;
 }
 
@@ -68,6 +69,17 @@ export default {
       });
     }
 
+    const mediaMatch = url.pathname.match(/^\/media\/([a-f0-9-]+\.(?:jpg|png|webp))$/i);
+    if (request.method === "GET" && mediaMatch) {
+      const object = await env.ASSETS.get(mediaMatch[1]);
+      if (!object) return json({ error: "Image not found." }, 404);
+      const headers = new Headers();
+      object.writeHttpMetadata(headers);
+      headers.set("cache-control", "public, max-age=31536000, immutable");
+      headers.set("x-content-type-options", "nosniff");
+      return new Response(object.body, { headers });
+    }
+
     if (request.method === "GET" && url.pathname === "/v1/news") {
       return json({ items: await listNews(env) });
     }
@@ -83,6 +95,36 @@ export default {
 
     if (!(await authorized(request, env))) {
       return json({ error: "Unauthorized." }, 401);
+    }
+
+    if (request.method === "POST" && url.pathname === "/v1/admin/assets") {
+      const contentType = request.headers.get("content-type")?.split(";")[0] ?? "";
+      const extensionByType: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+      };
+      const extension = extensionByType[contentType];
+      const declaredLength = Number(request.headers.get("content-length") ?? 0);
+      if (!extension || declaredLength > 5 * 1024 * 1024) {
+        return json({ error: "Only JPEG, PNG and WebP images up to 5 MB are allowed." }, 400);
+      }
+      const bytes = await request.arrayBuffer();
+      if (bytes.byteLength === 0 || bytes.byteLength > 5 * 1024 * 1024) {
+        return json({ error: "Image size is invalid." }, 400);
+      }
+      const signature = new Uint8Array(bytes.slice(0, 12));
+      const validSignature =
+        (extension === "jpg" && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff) ||
+        (extension === "png" && signature[0] === 0x89 && signature[1] === 0x50 && signature[2] === 0x4e && signature[3] === 0x47) ||
+        (extension === "webp" && String.fromCharCode(...signature.slice(0, 4)) === "RIFF" &&
+          String.fromCharCode(...signature.slice(8, 12)) === "WEBP");
+      if (!validSignature) return json({ error: "Image file signature does not match its content type." }, 400);
+      const id = crypto.randomUUID() + "." + extension;
+      await env.ASSETS.put(id, bytes, {
+        httpMetadata: { contentType },
+      });
+      return json({ imageUrl: new URL("/media/" + id, url.origin).toString() }, 201);
     }
 
     if (request.method === "POST" && url.pathname === "/v1/admin/news") {
