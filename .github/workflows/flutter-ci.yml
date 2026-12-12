@@ -64,3 +64,14 @@ jobs:
       - run: flutter create --platforms=${{ matrix.target }} .
       - run: flutter pub get
       - run: flutter build ${{ matrix.target }}
+
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=web .
+      - run: flutter pub get
+      - run: flutter build web --release
