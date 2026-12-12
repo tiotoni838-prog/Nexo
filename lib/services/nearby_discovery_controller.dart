@@ -54,19 +54,26 @@ class NearbyDiscoveryController {
       throw StateError('Bluetooth permission was not granted or this platform does not support Nearby.');
     }
     _inboxReceiver.start();
-    await _service.startAdvertising(
-      options: const AdvertisingOptions(
-        serviceId: serviceId,
-        strategy: DiscoveryStrategy.hybrid,
-        securityMode: SecurityMode.pinVerification,
-      ),
-    );
-    await _service.startDiscovery(
-      options: const DiscoveryOptions(
-        serviceId: serviceId,
-        strategy: DiscoveryStrategy.hybrid,
-      ),
-    );
+    try {
+      await _service.startAdvertising(
+        options: const AdvertisingOptions(
+          serviceId: serviceId,
+          strategy: DiscoveryStrategy.hybrid,
+          securityMode: SecurityMode.pinVerification,
+        ),
+      );
+      await _service.startDiscovery(
+        options: const DiscoveryOptions(
+          serviceId: serviceId,
+          strategy: DiscoveryStrategy.hybrid,
+        ),
+      );
+    } catch (_) {
+      await _inboxReceiver.stop();
+      await _service.stopDiscovery();
+      await _service.stopAdvertising();
+      rethrow;
+    }
   }
 
   Future<bool> connect(Peer peer) => _service.requestConnection(peer);
