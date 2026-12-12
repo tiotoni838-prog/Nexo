@@ -1,5 +1,6 @@
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nexo_red/domain/message.dart';
 import 'package:nexo_red/services/message_cipher.dart';
 
 void main() {
@@ -19,7 +20,7 @@ void main() {
         createdAt: DateTime.utc(2026, 12, 12),
       );
 
-      expect(message.ciphertext, isNot(contains(77)));
+      expect(message.ciphertext.length, greaterThan('Mensaje privado de prueba'.length));
       expect(message.nonce, hasLength(12));
       expect(
         await cipher.decrypt(message: message, key: key),
@@ -49,8 +50,8 @@ void main() {
         createdAt: message.createdAt,
       );
 
-      expect(
-        () => cipher.decrypt(message: altered, key: key),
+      await expectLater(
+        cipher.decrypt(message: altered, key: key),
         throwsA(anything),
       );
     });
@@ -67,8 +68,8 @@ void main() {
       );
       final wrongKey = SecretKey(List<int>.filled(32, 9));
 
-      expect(
-        () => cipher.decrypt(message: message, key: wrongKey),
+      await expectLater(
+        cipher.decrypt(message: message, key: wrongKey),
         throwsA(anything),
       );
     });
