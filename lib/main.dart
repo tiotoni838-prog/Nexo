@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'domain/contact.dart';
 import 'domain/device_identity.dart';
@@ -14,22 +15,170 @@ import 'pages/news_page.dart';
 import 'pages/updates_page.dart';
 import 'services/update_prompt.dart';
 
-void main() => runApp(const NexoRedApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NexoAppearance.load();
+  runApp(const NexoRedApp());
+}
+
+class NexoWallpaperTheme {
+  const NexoWallpaperTheme({
+    required this.name,
+    required this.description,
+    required this.primary,
+    required this.background,
+    required this.surface,
+    required this.indicator,
+  });
+
+  final String name;
+  final String description;
+  final Color primary;
+  final Color background;
+  final Color surface;
+  final Color indicator;
+}
+
+class NexoAppearance {
+  static const _wallpaperKey = 'nexo_red.appearance.wallpaper.v1';
+  static final ValueNotifier<int> wallpaperIndex = ValueNotifier<int>(0);
+
+  static const wallpapers = <NexoWallpaperTheme>[
+    NexoWallpaperTheme(
+      name: 'Brisa verde',
+      description: 'Un fondo claro, fresco y tranquilo.',
+      primary: Color(0xFF087E70),
+      background: Color(0xFFF2F8F6),
+      surface: Color(0xFFFFFFFF),
+      indicator: Color(0xFFD9F1EA),
+    ),
+    NexoWallpaperTheme(
+      name: 'Océano',
+      description: 'Azules suaves con un estilo limpio.',
+      primary: Color(0xFF28649A),
+      background: Color(0xFFF1F6FB),
+      surface: Color(0xFFFFFFFF),
+      indicator: Color(0xFFDCEBFA),
+    ),
+    NexoWallpaperTheme(
+      name: 'Lavanda',
+      description: 'Un tono violeta suave y elegante.',
+      primary: Color(0xFF7655A6),
+      background: Color(0xFFF7F4FB),
+      surface: Color(0xFFFFFFFF),
+      indicator: Color(0xFFEAE1F6),
+    ),
+    NexoWallpaperTheme(
+      name: 'Atardecer',
+      description: 'Un fondo cálido con tonos rosados.',
+      primary: Color(0xFFB65D62),
+      background: Color(0xFFFBF4F2),
+      surface: Color(0xFFFFFFFF),
+      indicator: Color(0xFFF7E2DE),
+    ),
+  ];
+
+  static NexoWallpaperTheme get current =>
+      wallpapers[wallpaperIndex.value];
+
+  static Future<void> load() async {
+    final preferences = await SharedPreferences.getInstance();
+    final saved = preferences.getInt(_wallpaperKey) ?? 0;
+    wallpaperIndex.value =
+        saved >= 0 && saved < wallpapers.length ? saved : 0;
+  }
+
+  static Future<void> setWallpaper(int index) async {
+    if (index < 0 || index >= wallpapers.length) {
+      throw RangeError.index(index, wallpapers, 'index');
+    }
+    final preferences = await SharedPreferences.getInstance();
+    final saved = await preferences.setInt(_wallpaperKey, index);
+    if (!saved) {
+      throw StateError('No se pudo guardar el fondo seleccionado.');
+    }
+    wallpaperIndex.value = index;
+  }
+}
 
 class NexoRedApp extends StatelessWidget {
   const NexoRedApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'NEXO RED',
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF087E70)),
-      scaffoldBackgroundColor: const Color(0xFFF6F7FB),
-    ),
-    home: const HomeShell(),
-  );
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: NexoAppearance.wallpaperIndex,
+        builder: (context, index, _) {
+          final wallpaper = NexoAppearance.wallpapers[index];
+          final radius = BorderRadius.circular(18);
+          return MaterialApp(
+            title: 'NEXO RED',
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: wallpaper.primary,
+                surface: wallpaper.surface,
+              ),
+              scaffoldBackgroundColor: wallpaper.background,
+              appBarTheme: AppBarTheme(
+                backgroundColor: wallpaper.background,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                titleTextStyle: TextStyle(
+                  color: wallpaper.primary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              cardTheme: CardThemeData(
+                color: wallpaper.surface,
+                elevation: 0,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                ),
+              ),
+              navigationBarTheme: NavigationBarThemeData(
+                backgroundColor: wallpaper.surface,
+                indicatorColor: wallpaper.indicator,
+                elevation: 0,
+              ),
+              inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                fillColor: wallpaper.background,
+                border: OutlineInputBorder(
+                  borderRadius: radius,
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: radius,
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: radius,
+                  borderSide: BorderSide(
+                    color: wallpaper.primary,
+                    width: 1.4,
+                  ),
+                ),
+              ),
+              filledButtonTheme: FilledButtonThemeData(
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+            ),
+            home: const HomeShell(),
+          );
+        },
+      );
 }
 
 class HomeShell extends StatefulWidget {
@@ -808,17 +957,206 @@ class _NetworkPageState extends State<NetworkPage> {
       );
 }
 
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
+
   @override
-  Widget build(BuildContext context) => const PageFrame(title: 'Ajustes', subtitle: 'Controla tu experiencia NEXO RED.', child: Column(children: [
-    DeviceIdentityPanel(),
-    SettingTile(icon: Icons.person_outline, title: 'Perfil', detail: 'Identidad local; la cuenta todavía no está conectada'),
-    SettingTile(icon: Icons.lock_outline, title: 'Privacidad y seguridad', detail: 'Cifrado y permisos pendientes'),
-    SettingTile(icon: Icons.storage_outlined, title: 'Almacenamiento', detail: 'Archivos y datos locales'),
-    SettingTile(icon: Icons.notifications_outlined, title: 'Notificaciones', detail: 'Preferencias de alertas'),
-    SettingTile(icon: Icons.info_outline, title: 'Acerca de NEXO RED', detail: 'Versión de desarrollo 0.2.0'),
-  ]));
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  final _identityStore = DeviceIdentityStore();
+  late Future<DeviceIdentity> _identity;
+
+  @override
+  void initState() {
+    super.initState();
+    _identity = _identityStore.getOrCreate();
+  }
+
+  Future<void> _editProfile() async {
+    final current = await _identity;
+    if (!mounted) return;
+    final controller = TextEditingController(text: current.displayName);
+    final formKey = GlobalKey<FormState>();
+    try {
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Editar nombre'),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              autofocus: true,
+              maxLength: 40,
+              decoration: const InputDecoration(
+                labelText: 'Nombre que verán otros dispositivos',
+              ),
+              validator: (value) =>
+                  value == null || value.trim().isEmpty
+                      ? 'Escribe un nombre'
+                      : null,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(dialogContext, true);
+                }
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      );
+      if (accepted != true || !mounted) return;
+      final updated =
+          await _identityStore.updateDisplayName(controller.text);
+      if (!mounted) return;
+      setState(() => _identity = Future.value(updated));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nombre del dispositivo actualizado.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo actualizar el nombre: $error')),
+      );
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _chooseWallpaper() async {
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+          children: [
+            const Text(
+              'Fondo de pantalla',
+              style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 5),
+            const Text(
+              'Elige el ambiente visual de NEXO RED. El cambio se guarda en este dispositivo.',
+              style: TextStyle(color: Colors.blueGrey, height: 1.4),
+            ),
+            const SizedBox(height: 14),
+            for (var i = 0; i < NexoAppearance.wallpapers.length; i++)
+              Builder(
+                builder: (context) {
+                  final wallpaper = NexoAppearance.wallpapers[i];
+                  final isSelected =
+                      i == NexoAppearance.wallpaperIndex.value;
+                  return Card(
+                    color: wallpaper.background,
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: ListTile(
+                      onTap: () => Navigator.pop(sheetContext, i),
+                      leading: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: wallpaper.surface,
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: wallpaper.primary.withValues(alpha: 0.16),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.wallpaper_rounded,
+                          color: wallpaper.primary,
+                        ),
+                      ),
+                      title: Text(
+                        wallpaper.name,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      subtitle: Text(wallpaper.description),
+                      trailing: isSelected
+                          ? Icon(Icons.check_circle, color: wallpaper.primary)
+                          : const Icon(Icons.chevron_right_rounded),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+    if (selected == null) return;
+    try {
+      await NexoAppearance.setWallpaper(selected);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Fondo ' + NexoAppearance.wallpapers[selected].name + ' aplicado.',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo guardar el fondo: $error')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PageFrame(
+        title: 'Ajustes',
+        subtitle: 'Personaliza tu espacio y administra tu dispositivo.',
+        child: Column(
+          children: [
+            const DeviceIdentityPanel(),
+            SettingTile(
+              icon: Icons.person_outline_rounded,
+              title: 'Perfil',
+              detail: 'Editar el nombre de tu dispositivo',
+              onTap: _editProfile,
+            ),
+            SettingTile(
+              icon: Icons.wallpaper_rounded,
+              title: 'Fondo de pantalla',
+              detail: 'Actual: ' + NexoAppearance.current.name,
+              onTap: _chooseWallpaper,
+            ),
+            const SettingTile(
+              icon: Icons.lock_outline_rounded,
+              title: 'Privacidad y seguridad',
+              detail: 'Permisos y funciones de protección',
+            ),
+            const SettingTile(
+              icon: Icons.storage_outlined,
+              title: 'Almacenamiento',
+              detail: 'Archivos y datos guardados en este dispositivo',
+            ),
+            const SettingTile(
+              icon: Icons.notifications_outlined,
+              title: 'Notificaciones',
+              detail: 'Preferencias de alertas',
+            ),
+            const SettingTile(
+              icon: Icons.info_outline_rounded,
+              title: 'Acerca de NEXO RED',
+              detail: 'NEXO RED · versión 0.2.0',
+            ),
+          ],
+        ),
+      );
 }
 
 class NoticeCard extends StatelessWidget {
@@ -872,18 +1210,38 @@ class NetworkTile extends StatelessWidget {
 class SettingTile extends StatelessWidget {
   final IconData icon;
   final String title, detail;
-  const SettingTile({super.key, required this.icon, required this.title, required this.detail});
+  final VoidCallback? onTap;
+
+  const SettingTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.detail,
+    this.onTap,
+  });
+
   @override
   Widget build(BuildContext context) => Card(
-    color: Colors.white,
-    margin: const EdgeInsets.only(bottom: 10),
-    child: ListTile(
-      leading: Icon(icon, color: const Color(0xFF4268F5)),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(detail),
-      trailing: const Icon(Icons.chevron_right_rounded),
-    ),
-  );
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 18,
+            vertical: 5,
+          ),
+          leading: CircleAvatar(
+            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+            child: Icon(
+              icon,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ),
+          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+          subtitle: Text(detail),
+          trailing: onTap == null
+              ? null
+              : const Icon(Icons.chevron_right_rounded),
+        ),
+      );
 }
 
 class DeviceIdentityPanel extends StatefulWidget {
