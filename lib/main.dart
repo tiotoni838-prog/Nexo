@@ -87,7 +87,13 @@ class ChatsPage extends StatefulWidget {
 }
 
 class _ChatsPageState extends State<ChatsPage> {
-  late Future<List<InboxMessage>> _messages = _loadMessages();
+  late Future<List<InboxMessage>> _messages;
+
+  @override
+  void initState() {
+    super.initState();
+    _messages = _loadMessages();
+  }
 
   Future<List<InboxMessage>> _loadMessages() async {
     final identity = await DeviceIdentityStore().getOrCreate();
