@@ -19,7 +19,7 @@ jobs:
         with:
           channel: stable
       - name: Generate platform scaffolding
-        run: flutter create --platforms=android,web,windows,linux,macos .
+        run: flutter create --platforms=android,ios,web,windows,linux,macos .
       - name: Install dependencies
         run: flutter pub get
       - name: Format Dart sources
