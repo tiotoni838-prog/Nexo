@@ -30,6 +30,7 @@ def android_manifest() -> None:
         ("android.permission.ACCESS_NETWORK_STATE", {}),
         ("android.permission.ACCESS_WIFI_STATE", {}),
         ("android.permission.CHANGE_WIFI_MULTICAST_STATE", {}),
+        ("android.permission.ACCESS_LOCAL_NETWORK", {}),
         ("android.permission.BLUETOOTH_SCAN", {"usesPermissionFlags": "neverForLocation"}),
         ("android.permission.BLUETOOTH_ADVERTISE", {}),
         ("android.permission.BLUETOOTH_CONNECT", {}),
