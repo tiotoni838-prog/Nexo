@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import 'domain/contact.dart';
 import 'domain/device_identity.dart';
@@ -384,7 +385,7 @@ class _ContactsPageState extends State<ContactsPage> {
                     icon: Icons.people_outline,
                     title: 'Todavía no tienes contactos',
                     detail:
-                        'Añade un nombre y un identificador para guardarlo en este dispositivo. Aún no se envían invitaciones.',
+                        'Pulsa Añadir contacto. Escribe el nombre y pega el ID que te compartió esa persona. Por ahora solo se guarda en este teléfono; todavía no envía invitaciones ni inicia chats.',
                   );
                 }
                 return Column(
@@ -806,14 +807,35 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
                   const SizedBox(height: 8),
                   Text(identity.displayName),
                   const SizedBox(height: 4),
-                  SelectableText(
-                    identity.deviceId,
-                    style: const TextStyle(
-                        fontSize: 12, color: Colors.blueGrey),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SelectableText(
+                          identity.deviceId,
+                          style: const TextStyle(
+                              fontSize: 12, color: Colors.blueGrey),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Copiar mi ID',
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            ClipboardData(text: identity.deviceId),
+                          );
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('ID copiado. Compártelo solo con quien quieras añadir.'),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.copy_rounded),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Identificador local de instalación; no es una cuenta ni una verificación de seguridad.',
+                    'Este es tu ID para compartir con otro usuario. Es local a esta instalación; todavía no verifica identidades ni crea una cuenta.',
                     style: TextStyle(fontSize: 12, color: Colors.blueGrey),
                   ),
                 ],
