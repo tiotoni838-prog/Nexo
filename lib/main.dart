@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'storage/device_identity_store.dart';
+
 void main() => runApp(const NexoRedApp());
 
 class NexoRedApp extends StatelessWidget {
@@ -103,7 +105,8 @@ class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
   @override
   Widget build(BuildContext context) => const PageFrame(title: 'Ajustes', subtitle: 'Controla tu experiencia NEXO RED.', child: Column(children: [
-    SettingTile(icon: Icons.person_outline, title: 'Perfil', detail: 'Identidad y datos de tu cuenta'),
+    DeviceIdentityPanel(),
+    SettingTile(icon: Icons.person_outline, title: 'Perfil', detail: 'Identidad local; la cuenta todavía no está conectada'),
     SettingTile(icon: Icons.lock_outline, title: 'Privacidad y seguridad', detail: 'Cifrado y permisos pendientes'),
     SettingTile(icon: Icons.storage_outlined, title: 'Almacenamiento', detail: 'Archivos y datos locales'),
     SettingTile(icon: Icons.notifications_outlined, title: 'Notificaciones', detail: 'Preferencias de alertas'),
@@ -174,4 +177,73 @@ class SettingTile extends StatelessWidget {
       trailing: const Icon(Icons.chevron_right_rounded),
     ),
   );
+}
+
+class DeviceIdentityPanel extends StatefulWidget {
+  const DeviceIdentityPanel({super.key});
+
+  @override
+  State<DeviceIdentityPanel> createState() => _DeviceIdentityPanelState();
+}
+
+class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
+  late final Future<dynamic> _identity =
+      DeviceIdentityStore().getOrCreate();
+
+  @override
+  Widget build(BuildContext context) => Card(
+        color: Colors.white,
+        margin: const EdgeInsets.only(bottom: 10),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FutureBuilder<dynamic>(
+            future: _identity,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const ListTile(
+                  leading: Icon(Icons.devices_other_rounded),
+                  title: Text('Identidad de este dispositivo'),
+                  subtitle: Text('Preparando identificador local...'),
+                );
+              }
+              if (snapshot.hasError) {
+                return ListTile(
+                  leading: const Icon(Icons.error_outline_rounded,
+                      color: Colors.red),
+                  title: const Text('No se pudo cargar la identidad'),
+                  subtitle: Text(snapshot.error.toString()),
+                );
+              }
+              final identity = snapshot.data;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.devices_other_rounded,
+                          color: Color(0xFF4268F5)),
+                      SizedBox(width: 10),
+                      Text('Identidad de este dispositivo',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(identity.displayName),
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    identity.deviceId,
+                    style: const TextStyle(
+                        fontSize: 12, color: Colors.blueGrey),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Identificador local de instalación; no es una cuenta ni una verificación de seguridad.',
+                    style: TextStyle(fontSize: 12, color: Colors.blueGrey),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
 }
