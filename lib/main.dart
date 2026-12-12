@@ -374,6 +374,7 @@ class _NetworkPageState extends State<NetworkPage> {
   Future<void> _initialize() async {
     try {
       final identity = await DeviceIdentityStore().getOrCreate();
+      if (!mounted) return;
       final controller = nearby_platform.NearbyDiscoveryController(
         localPeerId: identity.deviceId,
         displayName: identity.displayName,
