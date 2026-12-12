@@ -22,7 +22,7 @@ class NearbyDiscoveryController {
 
   Stream<List<Peer>> get discoveredPeers => _service.discoveredPeersStream;
 
-  Stream<NearbyConnectionRequest> get connectionRequests =>
+  Stream<ConnectionRequest> get connectionRequests =>
       _service.connectionRequestsStream;
 
   Future<void> start() async {
