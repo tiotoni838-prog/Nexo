@@ -699,7 +699,7 @@ class NoticeCard extends StatelessWidget {
     child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(Icons.info_outline_rounded, color: Color(0xFF3558CE)),
       SizedBox(width: 12),
-      Expanded(child: Text('Versión de desarrollo: esta interfaz todavía no envía mensajes ni establece conexiones. No se simulan entregas ni cifrado.', style: TextStyle(height: 1.4, color: Color(0xFF263B78)))),
+      Expanded(child: Text('Versión de desarrollo: puedes buscar dispositivos cercanos y verificar el PIN de conexión. El envío de mensajes y el intercambio autenticado de claves todavía no están integrados.', style: TextStyle(height: 1.4, color: Color(0xFF263B78)))),
     ]),
   );
 }
