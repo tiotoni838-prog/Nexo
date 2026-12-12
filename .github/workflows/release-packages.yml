@@ -97,23 +97,83 @@ jobs:
       - name: Package Windows app
         if: matrix.target == 'windows'
         shell: pwsh
-        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath nexo-red-windows.zip
+        run: |
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath nexo-red-windows.zip
+          choco install innosetup -y
+          @'
+          [Setup]
+          AppId={{D0F2D29A-2C87-4E5C-9A8A-8B9E1C3D5F71}}
+          AppName=NEXO RED
+          AppVersion=0.2.0
+          DefaultDirName={autopf}\NEXO RED
+          DefaultGroupName=NEXO RED
+          OutputDir=.
+          OutputBaseFilename=nexo-red-windows-setup
+          ArchitecturesInstallIn64BitMode=x64
+          UninstallDisplayIcon={app}\nexo_red.exe
+          [Tasks]
+          Name: "desktopicon"; Description: "Crear acceso directo en el escritorio"; GroupDescription: "Accesos directos:"; Flags: unchecked
+          [Files]
+          Source: "build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+          [Icons]
+          Name: "{autoprograms}\NEXO RED"; Filename: "{app}\nexo_red.exe"
+          Name: "{autodesktop}\NEXO RED"; Filename: "{app}\nexo_red.exe"; Tasks: desktopicon
+          [Run]
+          Filename: "{app}\nexo_red.exe"; Description: "Iniciar NEXO RED"; Flags: postinstall nowait skipifsilent
+          '@ | Set-Content -Encoding UTF8 nexo-red.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" nexo-red.iss
       - name: Package Linux app
         if: matrix.target == 'linux'
-        run: tar -czf nexo-red-linux.tar.gz -C build/linux/x64/release bundle
+        run: |
+          tar -czf nexo-red-linux.tar.gz -C build/linux/x64/release bundle
+          VERSION="$(sed -n 's/^version: \\([0-9.]*\\)+.*/\\1/p' pubspec.yaml)"
+          mkdir -p nexo-red-deb/DEBIAN nexo-red-deb/opt/nexo-red nexo-red-deb/usr/bin nexo-red-deb/usr/share/applications
+          cp -a build/linux/x64/release/bundle/. nexo-red-deb/opt/nexo-red/
+          cat > nexo-red-deb/DEBIAN/control <<EOF
+          Package: nexo-red
+          Version: ${VERSION:-0.2.0}
+          Section: net
+          Priority: optional
+          Architecture: amd64
+          Depends: libgtk-3-0
+          Maintainer: NEXO RED
+          Description: Cliente multiplataforma NEXO RED
+          EOF
+          cat > nexo-red-deb/usr/bin/nexo-red <<'EOF'
+          #!/bin/sh
+          exec /opt/nexo-red/nexo_red "$@"
+          EOF
+          chmod 755 nexo-red-deb/usr/bin/nexo-red
+          cat > nexo-red-deb/usr/share/applications/nexo-red.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=NEXO RED
+          Comment=Cliente multiplataforma NEXO RED
+          Exec=/usr/bin/nexo-red
+          Terminal=false
+          Categories=Network;InstantMessaging;
+          EOF
+          dpkg-deb --build --root-owner-group nexo-red-deb nexo-red-linux-amd64.deb
       - name: Package macOS app
         if: matrix.target == 'macos'
         run: |
           APP_PATH="$(find build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$APP_PATH"
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" nexo-red-macos.zip
+          mkdir -p nexo-red-dmg
+          cp -R "$APP_PATH" nexo-red-dmg/
+          ln -s /Applications nexo-red-dmg/Applications
+          hdiutil create -volname "NEXO RED" -srcfolder nexo-red-dmg -ov -format UDZO nexo-red-macos.dmg
       - uses: actions/upload-artifact@v4
         with:
           name: nexo-red-${{ matrix.target }}
           path: |
             nexo-red-windows.zip
+            nexo-red-windows-setup.exe
             nexo-red-linux.tar.gz
+            nexo-red-linux-amd64.deb
             nexo-red-macos.zip
+            nexo-red-macos.dmg
           if-no-files-found: error
           retention-days: 30
 
