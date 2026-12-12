@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'domain/contact.dart';
 import 'domain/device_identity.dart';
+import 'storage/contact_store.dart';
 import 'storage/device_identity_store.dart';
 
 void main() => runApp(const NexoRedApp());
@@ -84,10 +86,174 @@ class ChatsPage extends StatelessWidget {
   ]));
 }
 
-class ContactsPage extends StatelessWidget {
+class ContactsPage extends StatefulWidget {
   const ContactsPage({super.key});
+
   @override
-  Widget build(BuildContext context) => const PageFrame(title: 'Contactos', subtitle: 'Personas con las que te conectas.', child: EmptyPanel(icon: Icons.people_outline, title: 'Tu lista está vacía', detail: 'Los contactos, invitaciones, QR e identificadores únicos se implementarán en una fase posterior.'));
+  State<ContactsPage> createState() => _ContactsPageState();
+}
+
+class _ContactsPageState extends State<ContactsPage> {
+  final _store = ContactStore();
+  late Future<List<NexoContact>> _contacts = _store.getAll();
+
+  void _reload() => setState(() => _contacts = _store.getAll());
+
+  Future<void> _addContact() async {
+    final name = TextEditingController();
+    final peerId = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Añadir contacto'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: name,
+                autofocus: true,
+                maxLength: 40,
+                decoration: const InputDecoration(labelText: 'Nombre'),
+                validator: (value) =>
+                    value == null || value.trim().isEmpty
+                        ? 'Escribe un nombre'
+                        : null,
+              ),
+              TextFormField(
+                controller: peerId,
+                maxLength: 160,
+                decoration: const InputDecoration(
+                  labelText: 'Identificador del contacto',
+                  hintText: 'Dirección o ID compartido',
+                ),
+                validator: (value) =>
+                    value == null || value.trim().isEmpty
+                        ? 'Escribe un identificador'
+                        : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true || !mounted) return;
+    try {
+      await _store.add(NexoContact(
+        peerId: peerId.text.trim(),
+        displayName: name.text.trim(),
+        addedAt: DateTime.now().toUtc(),
+      ));
+      if (!mounted) return;
+      _reload();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Contacto guardado en este dispositivo.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo guardar: $error')),
+      );
+    } finally {
+      name.dispose();
+      peerId.dispose();
+    }
+  }
+
+  Future<void> _removeContact(NexoContact contact) async {
+    await _store.remove(contact.peerId);
+    if (mounted) _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) => PageFrame(
+        title: 'Contactos',
+        subtitle: 'Tu agenda local de NEXO RED.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton.icon(
+              onPressed: _addContact,
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              label: const Text('Añadir contacto'),
+            ),
+            const SizedBox(height: 16),
+            FutureBuilder<List<NexoContact>>(
+              future: _contacts,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(30),
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
+                if (snapshot.hasError) {
+                  return EmptyPanel(
+                    icon: Icons.error_outline_rounded,
+                    title: 'No se pudieron cargar los contactos',
+                    detail: snapshot.error.toString(),
+                  );
+                }
+                final contacts = snapshot.data ?? const <NexoContact>[];
+                if (contacts.isEmpty) {
+                  return const EmptyPanel(
+                    icon: Icons.people_outline,
+                    title: 'Todavía no tienes contactos',
+                    detail:
+                        'Añade un nombre y un identificador para guardarlo en este dispositivo. Aún no se envían invitaciones.',
+                  );
+                }
+                return Column(
+                  children: contacts
+                      .map((contact) => Card(
+                            color: Colors.white,
+                            child: ListTile(
+                              leading: const CircleAvatar(
+                                child: Icon(Icons.person_outline_rounded),
+                              ),
+                              title: Text(contact.displayName),
+                              subtitle: Text(
+                                contact.peerId,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: IconButton(
+                                tooltip: 'Eliminar contacto',
+                                icon: const Icon(Icons.delete_outline_rounded),
+                                onPressed: () => _removeContact(contact),
+                              ),
+                            ),
+                          ))
+                      .toList(),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Los contactos se guardan localmente. Su identificador todavía no está verificado criptográficamente.',
+              style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+            ),
+          ],
+        ),
+      );
 }
 
 class NetworkPage extends StatelessWidget {
