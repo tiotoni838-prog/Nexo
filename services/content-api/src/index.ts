@@ -77,6 +77,7 @@ export default {
       object.writeHttpMetadata(headers);
       headers.set("cache-control", "public, max-age=31536000, immutable");
       headers.set("x-content-type-options", "nosniff");
+      headers.set("access-control-allow-origin", "*");
       return new Response(object.body, { headers });
     }
 
@@ -128,6 +129,8 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/v1/admin/news") {
+      const bodyLength = Number(request.headers.get("content-length") ?? 0);
+      if (bodyLength > 20000) return json({ error: "Request body is too large." }, 413);
       let body: Record<string, unknown>;
       try {
         body = await request.json() as Record<string, unknown>;
@@ -184,7 +187,7 @@ export default {
       }
       if (!text(body.version, 40) ||
           !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(body.version)) ||
-          !Number.isInteger(body.buildNumber) || Number(body.buildNumber) < 1 ||
+          typeof body.buildNumber !== "number" || !Number.isInteger(body.buildNumber) || body.buildNumber < 1 ||
           !validHttpsUrl(body.downloadUrl) || typeof body.downloadUrl !== "string" ||
           typeof (body.releaseNotes ?? "") !== "string" || String(body.releaseNotes ?? "").length > 12000) {
         return json({ error: "Invalid release manifest." }, 400);
