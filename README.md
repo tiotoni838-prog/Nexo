@@ -28,7 +28,7 @@ La aplicación tiene una identidad visual propia y opciones de personalización.
 
 ## Estado de desarrollo
 
-Las compilaciones de Android, iOS, Windows, Linux, macOS y Web se generan en GitHub Actions. El análisis automático y los tests del proyecto han pasado en la última ejecución confirmada de la rama de desarrollo.
+Las compilaciones de Android, iOS, Windows, Linux, macOS y Web se generan en GitHub Actions. El análisis, los tests y los resultados de cada plataforma se pueden consultar en el historial público de Actions.
 
 Eso no significa que todas las funciones estén acabadas. La mensajería completa entre usuarios, grupos sincronizados, llamadas de audio y vídeo, multimedia, sincronización en Internet, identidad criptográfica y distribución iOS firmada todavía necesitan integración y pruebas reales. NEXO RED no debe presentarse como sustituto plenamente funcional de otros mensajeros hasta terminar esas partes.
 
