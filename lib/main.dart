@@ -1157,7 +1157,7 @@ class _SettingsPageState extends State<SettingsPage> {
             const SettingTile(
               icon: Icons.info_outline_rounded,
               title: 'Acerca de NEXO RED',
-              detail: 'NEXO RED · versión 0.2.0',
+              detail: 'NEXO RED · versión 0.3.0',
             ),
           ],
         ),
