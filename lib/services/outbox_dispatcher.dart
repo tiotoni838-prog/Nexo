@@ -36,6 +36,7 @@ class OutboxDispatcher {
       final pending = await _store.getReadyToSend();
       for (final entry in pending) {
         var handedOff = false;
+        var persistenceFailedThisEntry = false;
         for (final transport in _transports) {
           attempted++;
           TransportSendResult result;
@@ -58,11 +59,12 @@ class OutboxDispatcher {
             handedOff = true;
           } catch (_) {
             persistenceFailures++;
-            deferred++;
+            persistenceFailedThisEntry = true;
           }
           break;
         }
-        if (!handedOff && persistenceFailures == 0) deferred++;
+        if (!handedOff && !persistenceFailedThisEntry) deferred++;
+        if (persistenceFailedThisEntry) deferred++;
       }
       return OutboxDispatchReport(
         attempted: attempted,
