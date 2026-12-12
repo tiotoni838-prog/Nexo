@@ -16,14 +16,14 @@ class NearbySessionTransport implements TransportAdapter {
   NearbySessionTransport({
     required NearbyService service,
     required String peerId,
-  })  : _service = service,
-        _peerId = peerId;
+  })  : service = service,
+        peerId = peerId;
 
-  final NearbyService _service;
-  final String _peerId;
+  final NearbyService service;
+  final String peerId;
 
   @override
-  String get id => 'nearby:$_peerId';
+  String get id => 'nearby:$peerId';
 
   @override
   Future<TransportCapabilities> inspectCapabilities() async =>
@@ -45,7 +45,7 @@ class NearbySessionTransport implements TransportAdapter {
 
     final payload = MessageEnvelope.fromMessage(message).encode();
     try {
-      await _service.sendBytes(_peerId, Uint8List.fromList(payload));
+      await service.sendBytes(_peerId, Uint8List.fromList(payload));
       // Nearby's sendBytes completion means the local session accepted the
       // payload; it is not an authenticated application-level delivery ACK.
       return const TransportSendResult(accepted: true);
