@@ -87,7 +87,7 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/v1/app/manifest") {
       const platform = url.searchParams.get("platform") ?? "";
-      if (!/^(android|ios|windows|linux|macos)$/.test(platform)) {
+      if (!/^(android|ios|windows|linux|macos|web)$/.test(platform)) {
         return json({ error: "Unsupported platform." }, 400);
       }
       const release = await env.NEWS.get("release:" + platform, "json");
@@ -96,6 +96,17 @@ export default {
 
     if (!(await authorized(request, env))) {
       return json({ error: "Unauthorized." }, 401);
+    }
+
+    if (request.method === "GET" && url.pathname === "/v1/admin/news") {
+      const ids = (await env.NEWS.get<string[]>("news:index", "json")) ?? [];
+      const items = (await Promise.all(
+        ids.map((id) => env.NEWS.get("news:item:" + id, "json")),
+      )).filter((item): item is Record<string, unknown> => item !== null);
+      items.sort((a, b) =>
+        Date.parse(String(b.publishedAt)) - Date.parse(String(a.publishedAt)),
+      );
+      return json({ items });
     }
 
     if (request.method === "POST" && url.pathname === "/v1/admin/assets") {
@@ -183,7 +194,7 @@ export default {
       return json({ deleted: true, id });
     }
 
-    const releaseMatch = url.pathname.match(/^\/v1\/admin\/releases\/(android|ios|windows|linux|macos)$/);
+    const releaseMatch = url.pathname.match(/^\/v1\/admin\/releases\/(android|ios|windows|linux|macos|web)$/);
     if (request.method === "POST" && releaseMatch) {
       let body: Record<string, unknown>;
       try {
