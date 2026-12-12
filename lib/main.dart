@@ -244,7 +244,11 @@ class _ContactsPageState extends State<ContactsPage> {
         ],
       ),
     );
-    if (accepted != true || !mounted) return;
+    if (accepted != true || !mounted) {
+      name.dispose();
+      peerId.dispose();
+      return;
+    }
     try {
       await _store.add(NexoContact(
         peerId: peerId.text.trim(),
