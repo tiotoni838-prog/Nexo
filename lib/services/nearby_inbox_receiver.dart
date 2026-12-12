@@ -23,11 +23,11 @@ class NearbyInboxReceiver {
   NearbyInboxReceiver({
     required Stream<dynamic> payloads,
     required MessageInboxStore inbox,
-  })  : _payloads = payloads,
-        _inbox = inbox;
+  })  : payloads = payloads,
+        inbox = inbox;
 
-  final Stream<dynamic> _payloads;
-  final MessageInboxStore _inbox;
+  final Stream<dynamic> payloads;
+  final MessageInboxStore inbox;
   final StreamController<InboxReceiveEvent> _events =
       StreamController<InboxReceiveEvent>.broadcast();
   StreamSubscription<dynamic>? _subscription;
@@ -36,10 +36,10 @@ class NearbyInboxReceiver {
 
   void start() {
     if (_subscription != null) return;
-    _subscription = _payloads.listen((payload) async {
+    _subscription = payloads.listen((payload) async {
       if (payload.type != PayloadType.bytes || payload.bytes == null) return;
       try {
-        final result = await _inbox.insert(
+        final result = await inbox.insert(
           encodedEnvelope: payload.bytes!,
           transportPeerId: 'nearby-session-unverified',
         );
