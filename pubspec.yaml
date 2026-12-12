@@ -12,7 +12,7 @@ dependencies:
   uuid: ^4.5.1
   material_ui: ^1.13.0
   nearby: ^0.2.0
-  permission_handler: ^13.1.1
+  permission_handler: ^12.0.3
   device_info_plus: ^13.3.0
   http: ^1.4.0
   package_info_plus: ^10.2.2
