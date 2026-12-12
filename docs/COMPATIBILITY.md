@@ -1,6 +1,6 @@
 # Compatibilidad
 
-Plataformas objetivo: Android, iOS/iPadOS, Windows, Linux, macOS y Web.
+Plataformas objetivo: Android, iOS/iPadOS 13+, Windows, Linux, macOS 10.15+ y Web.
 
 ## Transporte Nearby actual
 
