@@ -326,7 +326,7 @@ class _ContactsPageState extends State<ContactsPage> {
         displayName: name.text.trim(),
         addedAt: DateTime.now().toUtc(),
       ));
-      if (!mounted) return;
+      if (!mounted) { return; }
       _reload();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Contacto guardado en este dispositivo.')),
@@ -515,12 +515,12 @@ class _NetworkPageState extends State<NetworkPage> {
 
   Future<void> _stopNearby() async {
     final controller = _controller;
-    if (controller == null) return;
+    if (controller == null) { return; }
     try {
       await controller.stop();
-      if (mounted) setState(() => _status = 'Búsqueda y anuncio detenidos.');
+      if (mounted) { setState(() => _status = 'Búsqueda y anuncio detenidos.'); }
     } catch (error) {
-      if (mounted) setState(() => _status = 'Error al detener la búsqueda: $error');
+      if (mounted) { setState(() => _status = 'Error al detener la búsqueda: $error'); }
     }
   }
 
@@ -534,7 +534,7 @@ class _NetworkPageState extends State<NetworkPage> {
         setState(() => _status = 'La conexión fue rechazada o expiró.');
       }
     } catch (error) {
-      if (mounted) setState(() => _status = 'No se pudo conectar: $error');
+      if (mounted) { setState(() => _status = 'No se pudo conectar: $error'); }
     }
   }
 
