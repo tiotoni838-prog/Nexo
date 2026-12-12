@@ -12,7 +12,7 @@ prepublicación pública **NEXO RED - Última compilación**, con etiqueta
 **Assets** de GitHub Releases. Android se publica como un único APK universal,
 por lo que el usuario no tiene que extraer un ZIP para instalarlo.
 
-- Android: APK universal de 32/64 bits ARM y x86-64 en un solo archivo.
+- Android: APK universal de 32/64 bits ARM y x86-64 en un solo archivo. El mínimo configurado es Android 10 (API 29).
 - Windows: paquete ZIP de la aplicación; todavía no es un instalador MSI/EXE.
 - Linux: paquete TAR.GZ; todavía no es un instalador DEB/AppImage.
 - macOS: aplicación .app dentro de ZIP; requiere extraerla y puede requerir
@@ -46,9 +46,10 @@ No subir certificados ni claves privadas al repositorio o al chat.
 
 ## Compatibilidad y calidad
 
-La versión mínima de Android depende del `minSdk` generado y de los requisitos
-de los plugins nativos. No se debe anunciar Android 10 o superior hasta fijar
-ese mínimo y probarlo en dispositivos físicos de las versiones objetivo.
+La compilación fija Android 10 (API 29) como versión mínima mediante el script
+de configuración nativa. Esto declara el mínimo del paquete, pero la compatibilidad
+real también depende de los plugins y debe comprobarse con pruebas en dispositivos
+físicos Android 10 y posteriores.
 
 Una compilación correcta solo demuestra que el código compila en ese runner.
 No demuestra que mensajería, cifrado E2E, Bluetooth, llamadas, sincronización o
