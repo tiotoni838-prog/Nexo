@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -69,9 +70,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         style: TextStyle(fontWeight: FontWeight.bold)),
                     Text(
                       snapshot.hasData
-                          ? snapshot.data!.version +
-                              '+' +
-                              snapshot.data!.buildNumber
+                          ? '${snapshot.data!.version}+${snapshot.data!.buildNumber}'
                           : 'Comprobando...',
                       style: const TextStyle(
                           fontSize: 22, fontWeight: FontWeight.w800),
@@ -142,9 +141,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         icon: Icons.check_circle_outline_rounded,
                         title: 'Ya tienes la última versión',
                         detail:
-                            'La versión ' +
-                            release.version +
-                            ' está instalada.',
+                            'La versión ${release.version} está instalada.',
                       );
                     }
                     return Card(
@@ -154,7 +151,7 @@ class _UpdatesPageState extends State<UpdatesPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text('Disponible: ' + release.version,
+                            Text('Disponible: ${release.version}',
                                 style: const TextStyle(
                                     fontSize: 19,
                                     fontWeight: FontWeight.bold)),
