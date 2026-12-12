@@ -1,0 +1,127 @@
+import {
+  Client,
+  GatewayIntentBits,
+  SlashCommandBuilder,
+} from 'discord.js';
+
+const required = ['DISCORD_TOKEN', 'NEXO_CONTENT_API', 'NEXO_ADMIN_TOKEN'];
+for (const key of required) {
+  if (!process.env[key]) throw new Error('Missing environment variable: ' + key);
+}
+
+const apiBase = process.env.NEXO_CONTENT_API.replace(/\/+$/, '');
+const headers = {
+  authorization: 'Bearer ' + process.env.NEXO_ADMIN_TOKEN,
+  'content-type': 'application/json',
+};
+
+async function api(path, options = {}) {
+  const response = await fetch(apiBase + path, {
+    ...options,
+    headers: { ...headers, ...(options.headers ?? {}) },
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(body.error || ('Content API HTTP ' + response.status));
+  }
+  return body;
+}
+
+const command = new SlashCommandBuilder()
+  .setName('nexo')
+  .setDescription('Publica noticias y versiones oficiales de NEXO RED.')
+  .addSubcommandGroup((group) =>
+    group.setName('noticia').setDescription('Administra noticias.')
+      .addSubcommand((sub) => sub.setName('publicar').setDescription('Publica o programa una noticia.')
+        .addStringOption((o) => o.setName('titulo').setDescription('Título').setMaxLength(180).setRequired(true))
+        .addStringOption((o) => o.setName('texto').setDescription('Contenido del anuncio').setMaxLength(12000).setRequired(true))
+        .addStringOption((o) => o.setName('categoria').setDescription('Categoría').setMaxLength(40))
+        .addAttachmentOption((o) => o.setName('imagen').setDescription('Imagen adjunta para la noticia'))
+        .addStringOption((o) => o.setName('enlace').setDescription('Enlace HTTPS opcional'))
+        .addStringOption((o) => o.setName('publicar_en').setDescription('Fecha ISO-8601 opcional'))
+        .addStringOption((o) => o.setName('expira_en').setDescription('Fecha ISO-8601 opcional')))
+      .addSubcommand((sub) => sub.setName('eliminar').setDescription('Elimina una noticia.')
+        .addStringOption((o) => o.setName('id').setDescription('ID devuelto al publicar').setRequired(true))))
+  .addSubcommandGroup((group) =>
+    group.setName('version').setDescription('Publica la última versión.')
+      .addSubcommand((sub) => sub.setName('publicar').setDescription('Publica una versión para una plataforma.')
+        .addStringOption((o) => o.setName('plataforma').setDescription('Sistema operativo').setRequired(true)
+          .addChoices(
+            { name: 'Android', value: 'android' },
+            { name: 'iPhone/iPad', value: 'ios' },
+            { name: 'Windows', value: 'windows' },
+            { name: 'Linux', value: 'linux' },
+            { name: 'macOS', value: 'macos' }))
+        .addStringOption((o) => o.setName('version').setDescription('Ej. 0.2.0').setRequired(true))
+        .addIntegerOption((o) => o.setName('build').setDescription('Número de compilación').setMinValue(1).setRequired(true))
+        .addStringOption((o) => o.setName('descarga').setDescription('URL HTTPS del instalador').setRequired(true))
+        .addStringOption((o) => o.setName('notas').setDescription('Notas de la versión').setMaxLength(12000))));
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+
+client.once('ready', async () => {
+  await client.application.commands.set([command.toJSON()]);
+  console.log('NEXO RED publisher ready as ' + client.user.tag);
+});
+
+client.on('interactionCreate', async (interaction) => {
+  if (!interaction.isChatInputCommand() || interaction.commandName !== 'nexo') return;
+  await interaction.deferReply({ ephemeral: true });
+  try {
+    const group = interaction.options.getSubcommandGroup(true);
+    const sub = interaction.options.getSubcommand(true);
+
+    if (group === 'noticia' && sub === 'publicar') {
+      const attachment = interaction.options.getAttachment('imagen');
+      const scheduled = interaction.options.getString('publicar_en');
+      const expiry = interaction.options.getString('expira_en');
+      const result = await api('/v1/admin/news', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: interaction.options.getString('titulo', true),
+          body: interaction.options.getString('texto', true),
+          category: interaction.options.getString('categoria') || 'Novedad',
+          imageUrl: attachment?.url || null,
+          actionUrl: interaction.options.getString('enlace') || null,
+          publishedAt: scheduled || new Date().toISOString(),
+          expiresAt: expiry || null,
+        }),
+      });
+      await interaction.editReply(
+        'Noticia guardada. ID: ' + result.item.id + '. ' +
+        (scheduled ? 'Publicación programada.' : 'Ya puede aparecer en la app.') +
+        (expiry ? ' Expira: ' + expiry + '.' : ' Permanecerá hasta que la elimines.'),
+      );
+      return;
+    }
+
+    if (group === 'noticia' && sub === 'eliminar') {
+      const id = interaction.options.getString('id', true);
+      await api('/v1/admin/news/' + encodeURIComponent(id), { method: 'DELETE' });
+      await interaction.editReply('Noticia eliminada del feed de NEXO RED.');
+      return;
+    }
+
+    if (group === 'version' && sub === 'publicar') {
+      const platform = interaction.options.getString('plataforma', true);
+      const result = await api('/v1/admin/releases/' + platform, {
+        method: 'POST',
+        body: JSON.stringify({
+          version: interaction.options.getString('version', true),
+          buildNumber: interaction.options.getInteger('build', true),
+          downloadUrl: interaction.options.getString('descarga', true),
+          releaseNotes: interaction.options.getString('notas') || '',
+        }),
+      });
+      await interaction.editReply(
+        'Versión ' + result.manifest.version + ' publicada para ' + platform +
+        '. Los usuarios compatibles recibirán el aviso opcional.',
+      );
+    }
+  } catch (error) {
+    console.error(error);
+    await interaction.editReply('No se pudo publicar: ' + error.message);
+  }
+});
+
+await client.login(process.env.DISCORD_TOKEN);
