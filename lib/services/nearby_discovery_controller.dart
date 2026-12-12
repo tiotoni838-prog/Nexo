@@ -30,6 +30,14 @@ class NearbyDiscoveryController {
   Stream<ConnectionRequest> get connectionRequests =>
       _service.connectionRequestsStream;
 
+  Stream<PeerConnectionStateUpdate> get peerStates => _service.peerStateStream;
+
+  List<Peer> get connectedPeers => _service.connectedPeers;
+
+  bool get isAdvertising => _service.isAdvertising;
+
+  bool get isDiscovering => _service.isDiscovering;
+
   Future<void> start() async {
     final granted = await _permissionGate.requestForNearby();
     if (!granted) {
