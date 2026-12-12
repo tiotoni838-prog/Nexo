@@ -11,7 +11,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -127,3 +127,21 @@ jobs:
           path: build/web/
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Publish permanent GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, ios, desktop, web]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: nexo-red-*
+          path: release-assets
+          merge-multiple: true
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/**/*
