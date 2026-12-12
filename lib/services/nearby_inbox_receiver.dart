@@ -21,10 +21,9 @@ class InboxReceiveEvent {
 /// not treat the envelope's senderId as verified.
 class NearbyInboxReceiver {
   NearbyInboxReceiver({
-    required Stream<dynamic> payloads,
-    required MessageInboxStore inbox,
-  })  : payloads = payloads,
-        inbox = inbox;
+    required this.payloads,
+    required this.inbox,
+  });
 
   final Stream<dynamic> payloads;
   final MessageInboxStore inbox;
