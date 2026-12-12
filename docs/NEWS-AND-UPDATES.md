@@ -45,7 +45,11 @@ una URL temporal de Discord.
 
 ## Configuración de compilación
 
-Después de publicar los paquetes, el workflow añade metadatos de versión legibles por la aplicación a la publicación pública de GitHub. Por eso la comprobación de actualizaciones funciona incluso antes de desplegar Cloudflare: si el Content API no está configurado, la app consulta la publicación `nexo-red-latest` y obtiene la versión, el build y el instalador correspondiente.\n\nCuando el Content API está configurado, el workflow también puede registrar automáticamente los manifiestos Android, Windows, Linux y macOS usando `NEXO_API_BASE_URL` y `NEXO_ADMIN_TOKEN`. iOS no se registra hasta disponer de un paquete firmado e instalable.\n\nEl cliente Flutter recibe la URL pública del Worker mediante el define
+Después de publicar los paquetes, el workflow añade metadatos de versión legibles por la aplicación a la publicación pública de GitHub. Por eso la comprobación de actualizaciones funciona incluso antes de desplegar Cloudflare: si el Content API no está configurado, la app consulta la publicación `nexo-red-latest` y obtiene la versión, el build y el instalador correspondiente.
+
+Cuando el Content API está configurado, el workflow también puede registrar automáticamente los manifiestos Android, Windows, Linux y macOS usando `NEXO_API_BASE_URL` y `NEXO_ADMIN_TOKEN`. iOS no se registra hasta disponer de un paquete firmado e instalable.
+
+El cliente Flutter recibe la URL pública del Worker mediante el define
 NEXO_API_BASE_URL. Los workflows usan la variable de repositorio de GitHub
 con ese nombre. Sin ella, las noticias muestran que el servicio aún no está configurado, pero la comprobación de versiones continúa mediante GitHub Releases.
 
