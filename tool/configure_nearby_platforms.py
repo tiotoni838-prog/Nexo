@@ -16,6 +16,20 @@ ANDROID_NS = "http://schemas.android.com/apk/res/android"
 ET.register_namespace("android", ANDROID_NS)
 
 
+
+def android_compile_sdk() -> None:
+    path = ROOT / "android/app/build.gradle.kts"
+    if not path.exists():
+        return
+    source = path.read_text(encoding="utf-8")
+    source = re.sub(
+        r"compileSdk\\s*=\\s*flutter\\.compileSdkVersion",
+        "compileSdk = 37",
+        source,
+    )
+    path.write_text(source, encoding="utf-8")
+
+
 def android_manifest() -> None:
     path = ROOT / "android/app/src/main/AndroidManifest.xml"
     if not path.exists():
@@ -124,6 +138,7 @@ def macos_entitlements() -> None:
 
 
 if __name__ == "__main__":
+    android_compile_sdk()
     android_manifest()
     update_plist(ROOT / "ios/Runner/Info.plist")
     enable_ios_bluetooth_permission()
