@@ -81,4 +81,35 @@ void main() {
     await store.remove('m-1');
     expect(await store.getAll(), isEmpty);
   });
+
+  test('rejects malformed persisted entries instead of silently dropping them', () async {
+    SharedPreferences.setMockInitialValues({
+      'nexo_red.encrypted_outbox.v1': '[1,{"broken":true}]',
+    });
+    await expectLater(
+      MessageQueueStore().getAll(),
+      throwsFormatException,
+    );
+  });
+
+  test('enforces a maximum persisted queue size', () async {
+    final store = MessageQueueStore();
+    for (var i = 0; i < 20; i++) {
+      await expectLater(
+        store.enqueue(EncryptedMessage(
+          id: 'large-$i',
+          conversationId: 'conversation-1',
+          senderId: 'device-a',
+          recipientId: 'device-b',
+          ciphertext: List<int>.filled(256 * 1024, 7),
+          nonce: [1, 2, 3],
+          keyId: 'key-1',
+          createdAt: DateTime.utc(2026, 12, 12),
+        )),
+        i < 15 ? completes : throwsStateError,
+      );
+      if (i == 15) break;
+    }
+    expect(await store.getAll(), hasLength(15));
+  });
 }
