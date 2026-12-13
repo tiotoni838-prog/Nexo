@@ -41,7 +41,7 @@
 
 ## Fase 5 — Multimedia y llamadas
 - [ ] Adjuntos cifrados y notas de voz.
-- [x] Sobre de señalización de llamadas local, versionado y con límites; pruebas de validación.\n- [ ] Integrar señalización autenticada con sesiones Nearby.\n- [ ] Integrar WebRTC con candidatos locales y medios sobre Wi-Fi/LAN P2P.\n- [ ] Interfaz de llamadas, permisos, audio/vídeo y estados reales.\n- [ ] Pruebas físicas de llamadas Android/iOS/desktop; no disponible hasta verificarlas.
+- [x] Sobre de señalización de llamadas local, versionado y con límites; pruebas de validación.\n- [x] Enviar y recibir señalización de llamadas por sesiones Nearby; identidad NEXO persistente aún pendiente.\n- [ ] Integrar WebRTC con candidatos locales y medios sobre Wi-Fi/LAN P2P.\n- [ ] Interfaz de llamadas, permisos, audio/vídeo y estados reales.\n- [ ] Pruebas físicas de llamadas Android/iOS/desktop; no disponible hasta verificarlas.
 
 ## Fase 6 — Distribución
 - [ ] Matriz de compatibilidad verificada.
