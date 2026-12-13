@@ -138,7 +138,7 @@ components:
       scheme: bearer
       bearerFormat: opaque
       description: >
-        Configure the NEXO_ADMIN_TOKEN privately in the custom GPT Action
+        Configure the CHATGPT_ADMIN_TOKEN privately in the custom GPT Action
         authentication settings. Never paste it into the OpenAPI document.
   schemas:
     NewsItem:
