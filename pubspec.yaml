@@ -16,6 +16,7 @@ dependencies:
   device_info_plus: ^13.3.0
   http: ^1.4.0
   cryptography: ^2.7.0
+  flutter_webrtc: ^1.7.0
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.2
 dev_dependencies:
