@@ -107,7 +107,17 @@ class NearbyCallCoordinator {
   Future<void> hangUp() async {
     final engine = _engine;
     if (engine == null) return;
-    await engine.hangUp();
+    await nearby.sendCallSignal(
+      engine.remoteDeviceId,
+      CallSignal(
+        callId: engine.callId,
+        fromDeviceId: localDeviceId,
+        toDeviceId: engine.remoteDeviceId,
+        type: CallSignalType.hangup,
+        createdAt: DateTime.now().toUtc(),
+      ),
+    );
+    await engine.dispose();
     _clearEngineReferences();
   }
 
