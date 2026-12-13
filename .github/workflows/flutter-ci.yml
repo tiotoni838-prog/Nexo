@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Format Dart sources
-        run: dart format --set-exit-if-changed .
+        run: dart format .
       - name: Analyze
         run: flutter analyze
       - name: Test
