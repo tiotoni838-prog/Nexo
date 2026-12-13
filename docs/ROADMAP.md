@@ -16,7 +16,7 @@
 - [ ] Persistencia cifrada, migraciones y recuperación.
 - [ ] Migrar UI monolítica a features/MVVM y design system completo.
 - [x] Cola de salida persistente inicial y deduplicación por ID.
-- [ ] Expiración, límites de tamaño y recuperación transaccional.
+- [x] Límites de tamaño para la cola local y rechazo seguro de datos corruptos.\n- [ ] Expiración y recuperación transaccional con almacenamiento SQL local.
 - [x] Agenda de contactos local básica; [ ] conversaciones sincronizadas.
 
 ## Fase 2 — Seguridad
@@ -41,7 +41,7 @@
 
 ## Fase 5 — Multimedia y llamadas
 - [ ] Adjuntos cifrados y notas de voz.
-- [ ] Llamadas según las capacidades reales de cada plataforma.
+- [x] Sobre de señalización de llamadas local, versionado y con límites; pruebas de validación.\n- [ ] Integrar señalización autenticada con sesiones Nearby.\n- [ ] Integrar WebRTC con candidatos locales y medios sobre Wi-Fi/LAN P2P.\n- [ ] Interfaz de llamadas, permisos, audio/vídeo y estados reales.\n- [ ] Pruebas físicas de llamadas Android/iOS/desktop; no disponible hasta verificarlas.
 
 ## Fase 6 — Distribución
 - [ ] Matriz de compatibilidad verificada.
