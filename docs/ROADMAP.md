@@ -8,10 +8,13 @@
 - [x] Pruebas unitarias iniciales del modelo de mensajes.
 - [x] CI para análisis, pruebas y compilaciones Android, iOS, Windows, Linux, macOS y Web.
 - [ ] Obtener una ejecución CI completamente verde y corregir cualquier fallo.
+- [x] Primer pase de apariencia: paletas adicionales, negro AMOLED y tema oscuro aplicado a superficies/textos comunes.
+- [x] Documentar arquitectura empresarial objetivo, límites de seguridad y puertas de aceptación.
 
 ## Fase 1 — Fundamentos locales
 - [x] Identificador local persistente por instalación (no es autenticación).
 - [ ] Persistencia cifrada, migraciones y recuperación.
+- [ ] Migrar UI monolítica a features/MVVM y design system completo.
 - [x] Cola de salida persistente inicial y deduplicación por ID.
 - [ ] Expiración, límites de tamaño y recuperación transaccional.
 - [x] Agenda de contactos local básica; [ ] conversaciones sincronizadas.
@@ -23,7 +26,7 @@
 - [ ] Revisión de amenazas y pruebas de seguridad.
 
 ## Fase 3 — Mensajería
-- [ ] Adaptador de transporte por Internet.
+- [ ] Backend de identidad/contactos/mensajes por Internet con base transaccional y WebSocket.
 - [ ] Sincronización y confirmaciones verificables.
 - [ ] Reintentos, control de duplicados y conflictos.
 
