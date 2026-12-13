@@ -15,18 +15,19 @@
 - [x] Identificador local persistente por instalación (no es autenticación).
 - [ ] Persistencia cifrada, migraciones y recuperación.
 - [ ] Migrar UI monolítica a features/MVVM y design system completo.
+- [ ] Migrar almacenamiento provisional SharedPreferences a SQLite/Drift con cifrado, transacciones y migraciones.
 - [x] Cola de salida persistente inicial y deduplicación por ID.
 - [x] Límites de tamaño para la cola local y rechazo seguro de datos corruptos.\n- [ ] Expiración y recuperación transaccional con almacenamiento SQL local.
 - [x] Agenda de contactos local básica; [ ] conversaciones sincronizadas.
 
 ## Fase 2 — Seguridad
-- [ ] Seleccionar protocolos criptográficos auditados.
+- [x] Investigar estándares y documentar decisión: evaluar Signal Protocol para 1:1 y MLS (RFC 9420) para grupos; selección de biblioteca queda pendiente de licencia/compatibilidad.
 - [ ] Intercambio autenticado de claves y verificación de dispositivos.
 - [ ] Cifrado de extremo a extremo y recibos firmados.
 - [ ] Revisión de amenazas y pruebas de seguridad.
 
 ## Fase 3 — Mensajería
-- [ ] Backend de identidad/contactos/mensajes por Internet con base transaccional y WebSocket.
+- [ ] Backend de identidad/contactos/mensajes por Internet con base transaccional y WebSocket. El Content API actual solo sirve noticias y manifiestos.
 - [ ] Sincronización y confirmaciones verificables.
 - [ ] Reintentos, control de duplicados y conflictos.
 
@@ -42,7 +43,8 @@
 ## Fase 5 — Multimedia y llamadas
 - [ ] Adjuntos cifrados y notas de voz.
 - [x] Sobre de señalización de llamadas local, versionado y con límites; pruebas de validación.\n- [x] Enviar y recibir señalización de llamadas por sesiones Nearby; identidad NEXO persistente aún pendiente.\n- [x] Motor WebRTC inicial: medios locales, SDP, ICE local y candidatos pendientes.
-- [x] Coordinador Nearby↔WebRTC para ofertas, respuestas, ICE, rechazo y colgado; falta conectar la UI y validar hardware.\n- [x] Pantalla inicial de llamadas: búsqueda, conexión PIN, llamada entrante/saliente, mute, cámara, cambio de cámara y colgar.
+- [x] Coordinador Nearby↔WebRTC para ofertas, respuestas, ICE, rechazo y colgado.
+- [x] Interfaz inicial de llamadas conectada al coordinador; validación física pendiente.\n- [x] Pantalla inicial de llamadas: búsqueda, conexión PIN, llamada entrante/saliente, mute, cámara, cambio de cámara y colgar.
 - [ ] Validar permisos de runtime y controles de audio/vídeo en hardware real.
 - [x] Permisos nativos de cámara y micrófono configurados en el generador de plataformas.\n- [ ] Pruebas físicas de llamadas Android/iOS/desktop; no disponible hasta verificarlas.
 
