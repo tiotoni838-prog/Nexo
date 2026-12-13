@@ -1,17 +1,20 @@
 # NEXO RED — llamadas locales sin Internet
 
 ## Estado
-La aplicación todavía NO ofrece llamadas de audio/vídeo operativas. Se añadió
-un sobre de señalización versionado y acotado en
+La aplicación todavía NO ofrece llamadas de audio/vídeo operativas. Se añadió un sobre de señalización versionado y acotado en
 `lib/domain/call_signal.dart`, con pruebas para ofertas, respuestas,
-candidatos ICE y controles de llamada. Este sobre no captura audio, no abre
+candidatos ICE y controles de llamada. El controlador Nearby ahora expone
+`sendCallSignal` y `callSignalEvents` mediante
+`lib/services/nearby_call_signal_channel.dart`. Los paquetes de llamada se
+separan de los mensajes para que no entren en la bandeja de chat. Este sobre no captura audio, no abre
 micrófono/cámara, no negocia una conexión WebRTC y no autentica por sí mismo
 a quien lo envía.
 
 ## Arquitectura objetivo
 
-1. Los dos usuarios se emparejan y verifican sus identidades NEXO mediante una
-   clave pública persistente y una comprobación SAS/QR.
+1. Los dos usuarios establecen una conexión Nearby y comparan el PIN. Esta
+   comprobación autentica la conexión de transporte, no una identidad NEXO
+   persistente; falta enlazar claves públicas y verificación SAS/QR.
 2. Un canal Nearby 1:1 autenticado transporta `offer`, `answer`,
    `iceCandidate`, `reject` y `hangup`.
 3. WebRTC crea una conexión con candidatos locales (host ICE) y sin depender
