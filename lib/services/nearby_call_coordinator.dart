@@ -96,7 +96,12 @@ class NearbyCallCoordinator {
     await _flushOutgoingCandidates();
     final earlyCandidates = _pendingIncomingCandidates.remove(offer.callId) ?? [];
     for (final candidate in earlyCandidates) {
-      await engine.addRemoteCandidate(candidate);
+      if (candidate.fromDeviceId == offer.fromDeviceId &&
+          candidate.toDeviceId == localDeviceId) {
+        await engine.addRemoteCandidate(candidate);
+      } else {
+        _emitError(StateError('Discarded an ICE candidate from an unexpected peer.'));
+      }
     }
   }
 
@@ -115,6 +120,7 @@ class NearbyCallCoordinator {
       reason: reason.length > 256 ? reason.substring(0, 256) : reason,
     );
     await nearby.sendCallSignal(offer.fromDeviceId, signal);
+    _pendingIncomingCandidates.remove(offer.callId);
   }
 
   Future<void> hangUp() async {
@@ -156,6 +162,11 @@ class NearbyCallCoordinator {
     if (signal == null) return;
     if (signal.type == CallSignalType.iceCandidate &&
         (_engine == null || signal.callId != _callId)) {
+      if (!_pendingIncomingCandidates.containsKey(signal.callId) &&
+          _pendingIncomingCandidates.length >= 8) {
+        _emitError(StateError('Too many pending call IDs.'));
+        return;
+      }
       final pending = _pendingIncomingCandidates.putIfAbsent(
         signal.callId, () => <CallSignal>[],
       );
