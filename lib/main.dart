@@ -567,18 +567,18 @@ class CallsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            EmptyPanel(
+            const EmptyPanel(
               icon: Icons.video_call_outlined,
               title: 'Las llamadas están en desarrollo',
               detail: 'Esta sección está preparada para el historial de llamadas y videollamadas. Todavía no hay un servicio de audio o vídeo conectado, así que no se pueden iniciar llamadas reales.',
             ),
-            SizedBox(height: 14),
-            NetworkTile(
+            const SizedBox(height: 14),
+            const NetworkTile(
               icon: Icons.call_rounded,
               name: 'Llamadas de voz',
               detail: 'Requieren señalización, conexión de audio y gestión de permisos.',
             ),
-            NetworkTile(
+            const NetworkTile(
               icon: Icons.video_call_rounded,
               name: 'Videollamadas',
               detail: 'Requieren cámara, micrófono, señalización y transporte de vídeo.',
