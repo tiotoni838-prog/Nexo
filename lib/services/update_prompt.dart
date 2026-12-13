@@ -35,7 +35,7 @@ Future<void> checkForOptionalUpdate(BuildContext context) async {
         content: SingleChildScrollView(
           child: Text(release.releaseNotes.isEmpty
               ? 'Hay una nueva versión disponible. Puedes actualizar ahora o seguir usando tu versión actual.'
-              : release.releaseNotes),
+              : '${release.releaseNotes}\\n\\nOrigen: ${release.source ?? 'Fuente no indicada'}'),
         ),
         actions: [
           TextButton(
