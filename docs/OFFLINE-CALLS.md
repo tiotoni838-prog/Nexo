@@ -1,24 +1,24 @@
 # NEXO RED — llamadas locales sin Internet
 
 ## Estado
-La aplicación todavía NO ofrece llamadas de audio/vídeo operativas. Se añadió un sobre de señalización versionado y acotado en
-`lib/domain/call_signal.dart`, con pruebas para ofertas, respuestas,
-candidatos ICE y controles de llamada. El controlador Nearby ahora expone
-`sendCallSignal` y `callSignalEvents` mediante
-`lib/services/nearby_call_signal_channel.dart`. Los paquetes de llamada se
-separan de los mensajes para que no entren en la bandeja de chat. Este sobre no captura audio, no abre
-micrófono/cámara, no negocia una conexión WebRTC y no autentica por sí mismo
-a quien lo envía.
+La aplicación todavía NO tiene llamadas verificadas en dispositivos reales. Ya existe un motor WebRTC en
+`lib/services/webrtc_call_engine.dart`: prepara micrófono/cámara, crea ofertas y respuestas SDP,
+intercambia candidatos ICE, mantiene candidatos recibidos antes del SDP y expone estados y pistas remotas.
+`lib/services/nearby_call_coordinator.dart` conecta ese motor con el canal Nearby y deja las llamadas entrantes
+pendientes de aceptación explícita por la interfaz. El motor se configura sin servidores STUN/TURN, por lo que
+solo intenta rutas ICE locales. La dependencia `flutter_webrtc` está añadida y el script de CI configura
+permisos de cámara y micrófono. Aún falta conectar el coordinador a la pantalla de llamadas y validar
+compilación y pruebas físicas.
 
 ## Arquitectura objetivo
 
 1. Los dos usuarios establecen una conexión Nearby y comparan el PIN. Esta
    comprobación autentica la conexión de transporte, no una identidad NEXO
    persistente; falta enlazar claves públicas y verificación SAS/QR.
-2. Un canal Nearby 1:1 autenticado transporta `offer`, `answer`,
-   `iceCandidate`, `reject` y `hangup`.
-3. WebRTC crea una conexión con candidatos locales (host ICE) y sin depender
-   de STUN/TURN para el modo estrictamente local.
+2. El canal Nearby 1:1 con PIN de transporte transporta `offer`, `answer`,
+   `iceCandidate`, `reject` y `hangup`; falta asociar el PIN a una identidad NEXO persistente.
+3. `WebRtcCallEngine` crea una conexión con candidatos locales (host ICE),
+   sin configurar STUN/TURN para el modo estrictamente local.
 4. El audio/vídeo se transmite por una ruta IP local de suficiente capacidad:
    Wi-Fi local o Wi-Fi peer-to-peer compatible. La sesión Nearby solo actúa
    como señalización/control si el transporte de medios WebRTC usa esa ruta IP.
