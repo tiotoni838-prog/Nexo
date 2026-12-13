@@ -10,6 +10,7 @@ clients only read public news and platform release manifests.
   expired posts disappear. Omitting `expiresAt` keeps a post until it is deleted.
 - `GET /v1/admin/news`: authenticated list including scheduled and expired posts.
 - `POST /v1/admin/news`: create a post.
+- `PUT /v1/admin/news/{id}`: edit an existing post without changing its ID.
 - `DELETE /v1/admin/news/{id}`: remove a post immediately.
 - `GET /v1/app/manifest?platform=android|ios|windows|linux|macos|web`: latest release.
 - `POST /v1/admin/releases/{platform}`: publish/replace a release manifest.
