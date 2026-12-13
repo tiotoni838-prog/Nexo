@@ -32,7 +32,6 @@ class WebRtcCallEngine {
   final List<RTCIceCandidate> _pendingCandidates = [];
   bool _remoteDescriptionReady = false;
   bool _closed = false;
-  bool _videoEnabled = false;
 
   Stream<CallSignal> get outboundSignals => _outboundSignals.stream;
   Stream<String> get states => _states.stream;
@@ -49,7 +48,6 @@ class WebRtcCallEngine {
       'offerToReceiveVideo': withVideo,
     });
     await pc.setLocalDescription(offer);
-    _videoEnabled = withVideo;
     return _signal(CallSignalType.offer, sdp: offer.sdp);
   }
 
@@ -70,7 +68,6 @@ class WebRtcCallEngine {
       'offerToReceiveVideo': withVideo,
     });
     await pc.setLocalDescription(answer);
-    _videoEnabled = withVideo;
     return _signal(CallSignalType.answer, sdp: answer.sdp);
   }
 
