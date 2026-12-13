@@ -38,6 +38,11 @@ class NearbyCallSignalChannel {
         final raw = jsonDecode(utf8.decode(payload.bytes!));
         if (raw is! Map || raw['kind'] != 'call_signal') return;
         final signal = CallSignal.decode(payload.bytes!);
+        final transportPeerId = payload.peerId as String?;
+        if (transportPeerId == null || transportPeerId.trim().isEmpty ||
+            signal.fromDeviceId != transportPeerId) {
+          throw const FormatException('Call signal sender does not match the authenticated transport peer.');
+        }
         if (signal.toDeviceId != localDeviceId) {
           throw const FormatException('Call signal addressed to another device.');
         }
