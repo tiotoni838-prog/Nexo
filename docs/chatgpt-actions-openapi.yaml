@@ -1,0 +1,154 @@
+openapi: 3.1.0
+info:
+  title: NEXO RED News Administration API
+  version: 1.0.0
+  description: >
+    Optional custom GPT Action contract. The user must deploy the NEXO Content
+    API and configure its own Bearer secret in the GPT Action authentication
+    settings. This does not connect the ordinary ChatGPT app automatically.
+servers:
+  - url: https://YOUR-NEXO-CONTENT-WORKER.workers.dev
+    description: Replace with the user's deployed Cloudflare Worker URL.
+security:
+  - NexoAdminBearer: []
+paths:
+  /v1/admin/news:
+    get:
+      operationId: listNexoNews
+      summary: List all NEXO RED news
+      description: Includes scheduled and expired items; never returns admin secrets.
+      responses:
+        '200':
+          description: News items
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/NewsItem'
+        '401':
+          description: Invalid or missing admin token
+    post:
+      operationId: publishNexoNews
+      summary: Publish or schedule a NEXO RED news item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, body]
+              properties:
+                title:
+                  type: string
+                  maxLength: 180
+                body:
+                  type: string
+                  maxLength: 12000
+                category:
+                  type: string
+                  maxLength: 40
+                  default: Novedad
+                imageUrl:
+                  type: string
+                  format: uri
+                  description: Optional HTTPS image URL.
+                actionUrl:
+                  type: string
+                  format: uri
+                  description: Optional HTTPS action URL.
+                publishedAt:
+                  type: string
+                  format: date-time
+                  description: Future date schedules publication; omit for immediate publication.
+                expiresAt:
+                  type: [string, 'null']
+                  format: date-time
+                  description: Optional expiration date later than publishedAt.
+      responses:
+        '201':
+          description: News item created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  item:
+                    $ref: '#/components/schemas/NewsItem'
+        '400':
+          description: Invalid news fields
+        '401':
+          description: Invalid or missing admin token
+  /v1/admin/news/{id}:
+    put:
+      operationId: editNexoNews
+      summary: Edit a NEXO RED news item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 180 }
+                body: { type: string, maxLength: 12000 }
+                category: { type: string, maxLength: 40 }
+                imageUrl: { type: [string, 'null'], format: uri }
+                actionUrl: { type: [string, 'null'], format: uri }
+                publishedAt: { type: string, format: date-time }
+                expiresAt: { type: [string, 'null'], format: date-time }
+      responses:
+        '200':
+          description: Updated news item
+        '400':
+          description: Invalid fields
+        '401':
+          description: Invalid or missing admin token
+        '404':
+          description: News item not found
+    delete:
+      operationId: deleteNexoNews
+      summary: Delete a NEXO RED news item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: News item deleted
+        '401':
+          description: Invalid or missing admin token
+        '404':
+          description: News item not found
+components:
+  securitySchemes:
+    NexoAdminBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: >
+        Configure the NEXO_ADMIN_TOKEN privately in the custom GPT Action
+        authentication settings. Never paste it into the OpenAPI document.
+  schemas:
+    NewsItem:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        body: { type: string }
+        category: { type: string }
+        imageUrl: { type: [string, 'null'] }
+        actionUrl: { type: [string, 'null'] }
+        publishedAt: { type: string, format: date-time }
+        expiresAt: { type: [string, 'null'], format: date-time }
