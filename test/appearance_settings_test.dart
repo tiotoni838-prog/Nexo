@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nexo_red/main.dart';
@@ -28,6 +29,14 @@ void main() {
       1,
     );
     expect(NexoAppearance.current.name, 'Océano');
+  });
+
+  test('offers full black and dark palettes', () {
+    final black = NexoAppearance.wallpapers.firstWhere((item) => item.name == 'Negro puro');
+    final graphite = NexoAppearance.wallpapers.firstWhere((item) => item.name == 'Grafito');
+    expect(black.dark, isTrue);
+    expect(black.background, const Color(0xFF000000));
+    expect(graphite.dark, isTrue);
   });
 
   test('rejects an invalid wallpaper index', () async {
