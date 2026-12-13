@@ -86,7 +86,6 @@ class _NewsPageState extends State<NewsPage> {
                 children: items.map((item) {
                   return Card(
                     clipBehavior: Clip.antiAlias,
-                    color: Colors.white,
                     margin: const EdgeInsets.only(bottom: 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,7 +178,7 @@ class _NewsEmpty extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(22),
         ),
         child: Column(
