@@ -8,6 +8,7 @@ en la aplicación mediante NEXO RED Content API.
 - /nexo noticia publicar: título, texto, categoría, imagen adjunta opcional,
   enlace HTTPS, fecha programada y fecha de expiración opcional.
 - /nexo noticia listar: muestra IDs y fechas de las noticias guardadas.
+- /nexo noticia editar: actualiza el título, texto, categoría y, opcionalmente, la imagen de una noticia existente.
 - /nexo noticia eliminar: elimina una noticia por su ID.
 - /nexo version publicar: versión, build, URL de descarga y notas para Android,
   iPhone/iPad, Windows, Linux, macOS o Web.
