@@ -15,8 +15,7 @@ clients only read public news and platform release manifests.
 - `GET /v1/app/manifest?platform=android|ios|windows|linux|macos|web`: latest release.
 - `POST /v1/admin/releases/{platform}`: publish/replace a release manifest.
 
-Admin requests require `Authorization: Bearer ADMIN_TOKEN`. Never put this
-token in the Flutter app, a public GitHub repository, or a Discord message.
+Admin requests require `Authorization: Bearer ADMIN_TOKEN` for the Discord publisher or `Authorization: Bearer CHATGPT_ADMIN_TOKEN` for a private GPT Action. Configure two different random secrets. Never put either token in the Flutter app, a public GitHub repository, or a Discord message.
 
 ## News JSON
 
