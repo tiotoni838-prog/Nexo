@@ -42,7 +42,8 @@
 ## Fase 5 — Multimedia y llamadas
 - [ ] Adjuntos cifrados y notas de voz.
 - [x] Sobre de señalización de llamadas local, versionado y con límites; pruebas de validación.\n- [x] Enviar y recibir señalización de llamadas por sesiones Nearby; identidad NEXO persistente aún pendiente.\n- [x] Motor WebRTC inicial: medios locales, SDP, ICE local y candidatos pendientes.
-- [x] Coordinador Nearby↔WebRTC para ofertas, respuestas, ICE, rechazo y colgado; falta conectar la UI y validar hardware.\n- [ ] Interfaz de llamadas, permisos de runtime y controles de audio/vídeo.
+- [x] Coordinador Nearby↔WebRTC para ofertas, respuestas, ICE, rechazo y colgado; falta conectar la UI y validar hardware.\n- [x] Pantalla inicial de llamadas: búsqueda, conexión PIN, llamada entrante/saliente, mute, cámara, cambio de cámara y colgar.
+- [ ] Validar permisos de runtime y controles de audio/vídeo en hardware real.
 - [x] Permisos nativos de cámara y micrófono configurados en el generador de plataformas.\n- [ ] Pruebas físicas de llamadas Android/iOS/desktop; no disponible hasta verificarlas.
 
 ## Fase 6 — Distribución
