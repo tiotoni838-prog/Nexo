@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:nearby/nearby.dart';
 
@@ -38,6 +39,8 @@ class NearbyInboxReceiver {
     _subscription = payloads.listen((payload) async {
       if (payload.type != PayloadType.bytes || payload.bytes == null) return;
       try {
+        final decoded = jsonDecode(utf8.decode(payload.bytes!));
+        if (decoded is! Map || decoded['type'] != 'message') return;
         final result = await inbox.insert(
           encodedEnvelope: payload.bytes!,
           transportPeerId: 'nearby-session-unverified',
