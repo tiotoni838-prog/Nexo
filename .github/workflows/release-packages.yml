@@ -24,6 +24,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set a unique monotonic build number for this release
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_LINE="$(sed -n 's/^version: //p' pubspec.yaml | head -n 1)"
+          VERSION="${VERSION_LINE%%+*}"
+          if [[ -z "$VERSION" ]]; then
+            echo "::error::Could not read app version from pubspec.yaml."
+            exit 1
+          fi
+          sed -i "s/^version:.*/version: ${VERSION}+${GITHUB_RUN_NUMBER}/" pubspec.yaml
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
