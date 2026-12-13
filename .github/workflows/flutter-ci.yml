@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Format Dart sources
-        run: dart format .
+        run: dart format --set-exit-if-changed .
       - name: Analyze
         run: flutter analyze
       - name: Test
@@ -56,7 +56,8 @@ jobs:
       - run: flutter create --platforms=ios .
       - run: python tool/configure_nearby_platforms.py
       - run: flutter pub get
-      - run: flutter build ios --no-codesign --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
+      # Simulator build validates iOS compilation without requiring an Apple signing team.
+      - run: flutter build ios --simulator --no-codesign --dart-define=NEXO_API_BASE_URL=${{ vars.NEXO_API_BASE_URL }}
 
   build-desktop:
     strategy:
