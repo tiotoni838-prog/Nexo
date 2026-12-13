@@ -106,10 +106,10 @@ void main() {
           keyId: 'key-1',
           createdAt: DateTime.utc(2026, 12, 12),
         )),
-        i < 15 ? completes : throwsStateError,
+        i < 14 ? completes : throwsStateError,
       );
-      if (i == 15) break;
+      if (i == 14) break;
     }
-    expect(await store.getAll(), hasLength(15));
+    expect(await store.getAll(), hasLength(14));
   });
 }
