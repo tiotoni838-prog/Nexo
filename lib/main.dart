@@ -29,6 +29,7 @@ class NexoWallpaperTheme {
     required this.background,
     required this.surface,
     required this.indicator,
+    this.dark = false,
   });
 
   final String name;
@@ -37,6 +38,7 @@ class NexoWallpaperTheme {
   final Color background;
   final Color surface;
   final Color indicator;
+  final bool dark;
 }
 
 class NexoAppearance {
@@ -75,6 +77,57 @@ class NexoAppearance {
       background: Color(0xFFFBF4F2),
       surface: Color(0xFFFFFFFF),
       indicator: Color(0xFFF7E2DE),
+    ),
+    NexoWallpaperTheme(
+      name: 'Negro puro',
+      description: 'Negro AMOLED para reducir la luz de la pantalla.',
+      primary: Color(0xFF8AB4F8),
+      background: Color(0xFF000000),
+      surface: Color(0xFF101010),
+      indicator: Color(0xFF202B3A),
+      dark: true,
+    ),
+    NexoWallpaperTheme(
+      name: 'Grafito',
+      description: 'Oscuro elegante con superficies de carbón.',
+      primary: Color(0xFF9BA9C5),
+      background: Color(0xFF111318),
+      surface: Color(0xFF1C2028),
+      indicator: Color(0xFF303847),
+      dark: true,
+    ),
+    NexoWallpaperTheme(
+      name: 'Medianoche azul',
+      description: 'Azul profundo para usar de noche.',
+      primary: Color(0xFF82B1FF),
+      background: Color(0xFF07111F),
+      surface: Color(0xFF101F33),
+      indicator: Color(0xFF1D3554),
+      dark: true,
+    ),
+    NexoWallpaperTheme(
+      name: 'Rojo',
+      description: 'Rojo intenso con una interfaz clara.',
+      primary: Color(0xFFB3261E),
+      background: Color(0xFFFFF5F4),
+      surface: Color(0xFFFFFFFF),
+      indicator: Color(0xFFF8DEDC),
+    ),
+    NexoWallpaperTheme(
+      name: 'Dorado',
+      description: 'Tonos cálidos dorados y crema.',
+      primary: Color(0xFF8A6200),
+      background: Color(0xFFFAF7EF),
+      surface: Color(0xFFFFFFFF),
+      indicator: Color(0xFFF1E4BE),
+    ),
+    NexoWallpaperTheme(
+      name: 'Turquesa',
+      description: 'Turquesa brillante y fresco.',
+      primary: Color(0xFF006B68),
+      background: Color(0xFFF0FAF9),
+      surface: Color(0xFFFFFFFF),
+      indicator: Color(0xFFCDEDEA),
     ),
   ];
 
@@ -115,7 +168,9 @@ class NexoRedApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
               useMaterial3: true,
+              brightness: wallpaper.dark ? Brightness.dark : Brightness.light,
               colorScheme: ColorScheme.fromSeed(
+                brightness: wallpaper.dark ? Brightness.dark : Brightness.light,
                 seedColor: wallpaper.primary,
                 surface: wallpaper.surface,
               ),
@@ -1135,8 +1190,8 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             SettingTile(
               icon: Icons.wallpaper_rounded,
-              title: 'Fondo de pantalla',
-              detail: 'Actual: ${NexoAppearance.current.name}',
+              title: 'Colores y apariencia',
+              detail: 'Tema actual: ${NexoAppearance.current.name}',
               onTap: _chooseWallpaper,
             ),
             const SettingTile(
