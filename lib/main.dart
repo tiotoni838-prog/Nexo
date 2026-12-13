@@ -760,7 +760,7 @@ class _CallsPageState extends State<CallsPage> {
       if (state == 'connected') {
         _connectedPeerIds.add(peerId);
         _pinDialogs.remove(peerId);
-        _status = 'Conexión local verificada con ${update.peer.displayName}.';
+        _status = 'Sesión Nearby conectada con ${update.peer.displayName}; identidad NEXO aún pendiente.';
       } else if (state == 'disconnected') {
         _connectedPeerIds.remove(peerId);
         _pinDialogs.remove(peerId);
@@ -1031,7 +1031,7 @@ class _CallsPageState extends State<CallsPage> {
                   child: ListTile(
                     leading: const CircleAvatar(child: Icon(Icons.person_outline_rounded)),
                     title: Text(peer.displayName),
-                    subtitle: Text(connected ? 'Conectado y listo para llamar' : 'Dispositivo cercano detectado'),
+                    subtitle: Text(connected ? 'Sesión Nearby conectada; identidad pendiente de verificar' : 'Dispositivo cercano detectado'),
                     trailing: connected
                         ? Wrap(
                             spacing: 4,
@@ -1055,7 +1055,7 @@ class _CallsPageState extends State<CallsPage> {
           ],
           const SizedBox(height: 10),
           const Text(
-            'Las llamadas actuales intentan usar ICE local, sin servidores STUN/TURN. Ambos dispositivos necesitan una ruta IP local compatible; la señalización Nearby por sí sola no transporta audio ni vídeo.',
+            'Las llamadas usan ICE local, sin STUN/TURN. Se necesita una ruta IP local compatible. El PIN protege la sesión Nearby, pero todavía no vincula una clave pública a la identidad NEXO; evita tratar al dispositivo como identidad verificada.',
             style: TextStyle(fontSize: 12, height: 1.4),
           ),
         ],
