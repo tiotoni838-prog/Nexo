@@ -42,7 +42,7 @@ NEXO RED incluye una base de noticias y manifiestos de versión. El bot de Disco
 ## Documentación
 
 - [Arquitectura](docs/ARCHITECTURE.md)
-- [Mensajería sin Internet](docs/OFFLINE-TRANSPORT.md)
+- [Mensajería sin Internet](docs/OFFLINE-TRANSPORT.md)\n- [Llamadas locales sin Internet](docs/OFFLINE-CALLS.md)
 - [Compatibilidad](docs/COMPATIBILITY.md)
 - [Descargas, firma y publicación](docs/RELEASES.md)
 - [Hoja de ruta](docs/ROADMAP.md)
