@@ -67,10 +67,15 @@ class NearbyCallCoordinator {
     );
     _attach(engine);
     _initialDescriptionSent = false;
-    final offer = await engine.createOffer(withVideo: withVideo);
-    await nearby.sendCallSignal(remoteDeviceId, offer);
-    _initialDescriptionSent = true;
-    await _flushOutgoingCandidates();
+    try {
+      final offer = await engine.createOffer(withVideo: withVideo);
+      await nearby.sendCallSignal(remoteDeviceId, offer);
+      _initialDescriptionSent = true;
+      await _flushOutgoingCandidates();
+    } catch (_) {
+      await _disposeActiveEngine();
+      rethrow;
+    }
   }
 
   Future<void> acceptIncoming(
@@ -90,18 +95,24 @@ class NearbyCallCoordinator {
     );
     _attach(engine);
     _initialDescriptionSent = false;
-    final answer = await engine.acceptOffer(offer, withVideo: withVideo);
-    await nearby.sendCallSignal(offer.fromDeviceId, answer);
-    _initialDescriptionSent = true;
-    await _flushOutgoingCandidates();
-    final earlyCandidates = _pendingIncomingCandidates.remove(offer.callId) ?? [];
-    for (final candidate in earlyCandidates) {
-      if (candidate.fromDeviceId == offer.fromDeviceId &&
-          candidate.toDeviceId == localDeviceId) {
-        await engine.addRemoteCandidate(candidate);
-      } else {
-        _emitError(StateError('Discarded an ICE candidate from an unexpected peer.'));
+    try {
+      final answer = await engine.acceptOffer(offer, withVideo: withVideo);
+      await nearby.sendCallSignal(offer.fromDeviceId, answer);
+      _initialDescriptionSent = true;
+      await _flushOutgoingCandidates();
+      final earlyCandidates = _pendingIncomingCandidates.remove(offer.callId) ?? [];
+      for (final candidate in earlyCandidates) {
+        if (candidate.fromDeviceId == offer.fromDeviceId &&
+            candidate.toDeviceId == localDeviceId) {
+          await engine.addRemoteCandidate(candidate);
+        } else {
+          _emitError(StateError('Discarded an ICE candidate from an unexpected peer.'));
+        }
       }
+    } catch (_) {
+      _pendingIncomingCandidates.remove(offer.callId);
+      await _disposeActiveEngine();
+      rethrow;
     }
   }
 
@@ -126,18 +137,20 @@ class NearbyCallCoordinator {
   Future<void> hangUp() async {
     final engine = _engine;
     if (engine == null) return;
-    await nearby.sendCallSignal(
-      engine.remoteDeviceId,
-      CallSignal(
-        callId: engine.callId,
-        fromDeviceId: localDeviceId,
-        toDeviceId: engine.remoteDeviceId,
-        type: CallSignalType.hangup,
-        createdAt: DateTime.now().toUtc(),
-      ),
-    );
-    await engine.dispose();
-    _clearEngineReferences();
+    try {
+      await nearby.sendCallSignal(
+        engine.remoteDeviceId,
+        CallSignal(
+          callId: engine.callId,
+          fromDeviceId: localDeviceId,
+          toDeviceId: engine.remoteDeviceId,
+          type: CallSignalType.hangup,
+          createdAt: DateTime.now().toUtc(),
+        ),
+      );
+    } finally {
+      await _disposeActiveEngine();
+    }
   }
 
   void _attach(WebRtcCallEngine engine) {
