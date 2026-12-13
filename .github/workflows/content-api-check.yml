@@ -1,0 +1,38 @@
+name: NEXO RED Content API checks
+
+on:
+  push:
+    branches: [nexo-red-development, main]
+    paths:
+      - "services/content-api/**"
+      - "docs/chatgpt-actions-openapi.yaml"
+      - "docs/CHATGPT-NEWS-CONNECTION.md"
+      - ".github/workflows/content-api-check.yml"
+  pull_request:
+    paths:
+      - "services/content-api/**"
+      - "docs/chatgpt-actions-openapi.yaml"
+      - "docs/CHATGPT-NEWS-CONNECTION.md"
+      - ".github/workflows/content-api-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: services/content-api/package-lock.json
+      - name: Install dependencies
+        working-directory: services/content-api
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        working-directory: services/content-api
+        run: npm run typecheck
+      - name: Check token generator syntax
+        run: node --check services/content-api/scripts/generate-admin-token.mjs
