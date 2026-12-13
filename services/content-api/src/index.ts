@@ -63,7 +63,7 @@ export default {
       return new Response(null, {
         headers: {
           "access-control-allow-origin": "*",
-          "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
+          "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
           "access-control-allow-headers": "content-type,authorization",
         },
       });
@@ -177,6 +177,52 @@ export default {
       await env.NEWS.put("news:item:" + id, JSON.stringify(item));
       await env.NEWS.put("news:index", JSON.stringify(ids.slice(0, 500)));
       return json({ item }, 201);
+    }
+
+    const newsIdMatch = url.pathname.match(/^\/v1\/admin\/news\/([a-f0-9-]+)$/i);
+    if (request.method === "PUT" && newsIdMatch) {
+      const id = newsIdMatch[1];
+      const existing = await env.NEWS.get<Record<string, unknown>>("news:item:" + id, "json");
+      if (!existing) return json({ error: "News item not found." }, 404);
+      const bodyLength = Number(request.headers.get("content-length") ?? 0);
+      if (bodyLength > 20000) return json({ error: "Request body is too large." }, 413);
+      let body: Record<string, unknown>;
+      try {
+        body = await request.json() as Record<string, unknown>;
+      } catch {
+        return json({ error: "Invalid JSON." }, 400);
+      }
+      const title = body.title ?? existing.title;
+      const content = body.body ?? existing.body;
+      const category = body.category ?? existing.category;
+      const imageUrl = body.imageUrl === undefined ? existing.imageUrl : body.imageUrl;
+      const actionUrl = body.actionUrl === undefined ? existing.actionUrl : body.actionUrl;
+      const publishedAt = body.publishedAt ?? existing.publishedAt;
+      const expiresAt = body.expiresAt === undefined ? existing.expiresAt ?? null : body.expiresAt;
+      if (!text(title, 180) || !text(content, 12000) || !text(category, 40) ||
+          !validHttpsUrl(imageUrl) || !validHttpsUrl(actionUrl)) {
+        return json({ error: "Invalid news fields; image/action URLs must use HTTPS." }, 400);
+      }
+      if (typeof publishedAt !== "string" || !Number.isFinite(Date.parse(publishedAt)) ||
+          (expiresAt !== null &&
+            (typeof expiresAt !== "string" || !Number.isFinite(Date.parse(expiresAt)) ||
+              Date.parse(expiresAt) <= Date.parse(publishedAt)))) {
+        return json({ error: "Invalid publication or expiration date." }, 400);
+      }
+      const item = {
+        ...existing,
+        id,
+        title: title.trim(),
+        body: content.trim(),
+        category: category.trim(),
+        imageUrl,
+        actionUrl,
+        publishedAt: new Date(publishedAt).toISOString(),
+        expiresAt: expiresAt === null ? null : new Date(String(expiresAt)).toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      await env.NEWS.put("news:item:" + id, JSON.stringify(item));
+      return json({ item });
     }
 
     const deleteMatch = url.pathname.match(/^\/v1\/admin\/news\/([a-f0-9-]+)$/i);
