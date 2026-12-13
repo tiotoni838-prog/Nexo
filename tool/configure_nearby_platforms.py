@@ -29,6 +29,9 @@ def android_manifest() -> None:
     }
     permissions = [
         ("android.permission.INTERNET", {}),
+        ("android.permission.CAMERA", {}),
+        ("android.permission.RECORD_AUDIO", {}),
+        ("android.permission.MODIFY_AUDIO_SETTINGS", {}),
         ("android.permission.ACCESS_NETWORK_STATE", {}),
         ("android.permission.ACCESS_WIFI_STATE", {}),
         ("android.permission.CHANGE_WIFI_MULTICAST_STATE", {}),
@@ -77,6 +80,12 @@ def update_plist(path: Path, *, macos: bool = False) -> None:
         return
     with path.open("rb") as stream:
         data = plistlib.load(stream)
+    data["NSCameraUsageDescription"] = (
+        "NEXO RED necesita la cámara para realizar videollamadas cuando tú lo permitas."
+    )
+    data["NSMicrophoneUsageDescription"] = (
+        "NEXO RED necesita el micrófono para realizar llamadas cuando tú lo permitas."
+    )
     data["NSBluetoothAlwaysUsageDescription"] = (
         "NEXO RED usa Bluetooth para encontrar dispositivos cercanos "
         "y enviar mensajes cuando no hay Internet."
@@ -153,4 +162,4 @@ if __name__ == "__main__":
     update_plist(ROOT / "macos/Runner/Info.plist", macos=True)
     apple_deployment_targets()
     macos_entitlements()
-    print("NEXO RED native Nearby permissions configured where applicable.")
+    print("NEXO RED Nearby and WebRTC media permissions configured where applicable.")
