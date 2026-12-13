@@ -23,9 +23,9 @@ Estos cuatro secretos permiten firmar futuras versiones con una clave Android pe
 | `ANDROID_KEY_ALIAS` | Alias de la clave. |
 | `ANDROID_KEY_PASSWORD` | Contraseña de la clave. |
 
-La clave se genera una sola vez y debe guardarse con una copia de respaldo fuera de GitHub. No la regeneres para cada publicación. El workflow la utiliza en el runner y el archivo privado se elimina al terminar el trabajo.
+La clave se genera una sola vez y debe guardarse con una copia de respaldo fuera de GitHub. No la regeneres para cada publicación. El workflow la utiliza en el runner y el archivo privado se elimina al terminar el trabajo. Los cuatro secretos son obligatorios para publicar APKs de Android: el pipeline ahora se detiene si faltan, en lugar de publicar un APK firmado con una clave temporal que no permite actualizar de forma fiable.
 
-**Sobre el APK de prueba que ya instalaste:** si fue firmado con una clave temporal que generó otro runner de GitHub, la nueva clave permanente no coincidirá. Android puede rechazar esa primera actualización encima de la versión instalada. En ese caso hará falta una transición de instalación; desinstalar puede borrar los datos locales de la aplicación.
+**Sobre el APK que ya instalaste:** si fue firmado con una clave temporal de depuración de un runner anterior de GitHub, no podrá actualizarse en el mismo paquete con la nueva clave permanente. Android comprueba la identidad de firma al actualizar una aplicación. Puede ser necesaria una única desinstalación e instalación de transición; desinstalar puede borrar los datos locales. Después se debe conservar siempre el mismo `applicationId` y el mismo keystore.
 
 ## 3. Desplegar el servicio de noticias y versiones
 
