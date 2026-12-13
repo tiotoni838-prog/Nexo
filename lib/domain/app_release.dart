@@ -5,6 +5,7 @@ class AppRelease {
     required this.downloadUrl,
     required this.releaseNotes,
     this.publishedAt,
+    this.source,
   });
 
   final String version;
@@ -12,6 +13,7 @@ class AppRelease {
   final String downloadUrl;
   final String releaseNotes;
   final DateTime? publishedAt;
+  final String? source;
 
   factory AppRelease.fromJson(Map<String, dynamic> json) {
     final version = json['version'];
@@ -27,6 +29,10 @@ class AppRelease {
     if (uri == null || uri.scheme != 'https' || !uri.hasAuthority) {
       throw const FormatException('Release downloadUrl must use HTTPS.');
     }
+    final source = json['source'];
+    if (source != null && (source is! String || source.length > 200)) {
+      throw const FormatException('Invalid release source.');
+    }
     final published = json['publishedAt'];
     final publishedAt = published == null
         ? null
@@ -40,6 +46,7 @@ class AppRelease {
       downloadUrl: uri.toString(),
       releaseNotes: notes,
       publishedAt: publishedAt?.toUtc(),
+      source: source as String?,
     );
   }
 }
