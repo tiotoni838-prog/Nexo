@@ -60,3 +60,36 @@ NEXO_AGENT_ACCESS_TOKEN=
 ```
 
 Estos campos son una plantilla de configuración, no un lugar para publicar credenciales. Los valores reales solo se introducen en los almacenes privados del servidor y del asistente.
+
+## Vinculación maestra del propietario: no crear códigos para usuarios de la app
+
+Este bridge es una herramienta privada de administración. No añadas pantallas, botones ni endpoints públicos para que los usuarios de NEXO o Multitipo creen códigos de administrador. Solo el propietario o el proceso privado autorizado debe iniciar el emparejamiento desde la terminal del servidor.
+
+**No solicites al propietario que invente ni rellene manualmente estos dos valores como secretos permanentes:**
+
+- `NEXO_PAIRING_CODE` es un código temporal de un solo uso. Genéralo en el propio servidor ejecutando `npm run pair:create`; el script lo registra como hash en la SQLite local. Usa el código inmediatamente para llamar a `POST /v1/pair/claim`. No lo publiques en GitHub, noticias, Discord ni logs.
+- `NEXO_AGENT_ACCESS_TOKEN` no se crea por adelantado. El endpoint de claim lo genera después de validar y consumir el código. Guarda la respuesta `accessToken` directamente en el secret manager del asistente. No la imprimas ni la guardes en archivos versionados.
+
+Si el asistente y el bridge corren en el mismo servidor privado, realiza generación y claim dentro de ese entorno privado, sin pedir al propietario que copie el código en una conversación. Si corren en máquinas distintas, solicita al propietario que autorice un canal privado y seguro para transferir el código de un solo uso.
+
+El emparejamiento actual solo concede las capacidades enumeradas por `GET /v1/agent/status`: estado, identidad de Discord y lectura de servidores permitidos. **No significa acceso ilimitado a Discord, a la app, ni a las noticias.** No afirmes que existen permisos que el bridge todavía no implementa.
+
+## Conexión separada con el sistema de noticias de NEXO RED / Multitipo
+
+El módulo de noticias utiliza `services/content-api`, no las credenciales del Agent Bridge:
+
+- `ADMIN_TOKEN`: secreto administrativo usado por los servicios autorizados existentes.
+- `CHATGPT_ADMIN_TOKEN`: secreto administrativo independiente para una integración de GPT personalizada, si el propietario decide habilitarla.
+- `NEXO_PAIRING_CODE` y `NEXO_AGENT_ACCESS_TOKEN` **no autentican** contra la Content API.
+
+La Content API ya protege las rutas `/v1/admin/news`, `/v1/admin/assets` y `/v1/admin/releases/*` mediante Bearer token. Los usuarios normales solo deben poder leer `GET /v1/news`; nunca deben recibir secretos administrativos ni permisos de publicación.
+
+Para habilitar la administración de noticias:
+1. Revisa `docs/CHATGPT-NEWS-CONNECTION.md` y `services/content-api/scripts/generate-admin-token.mjs`.
+2. Genera el token administrativo en un equipo/entorno privado de confianza. No lo generes dentro de este documento ni lo escribas en un commit.
+3. Registra `CHATGPT_ADMIN_TOKEN` como secreto en el despliegue real de Cloudflare Worker y despliega la Content API. Mantén `ADMIN_TOKEN` separado para el bot/servicios que ya lo usan.
+4. Comprueba la API con una lectura autenticada y una noticia de prueba no sensible; elimina la prueba después.
+5. Si se desea que un GPT personalizado administre noticias, configura su Action privada con `docs/chatgpt-actions-openapi.yaml` y el Bearer secreto. Esto no concede acceso automático a la conversación normal de ChatGPT.
+
+No declares las noticias operativas hasta confirmar el despliegue real, los secretos configurados y una prueba HTTP satisfactoria. Si faltan credenciales de despliegue o acceso al servidor, informa exactamente qué falta y no simules el despliegue.
+
