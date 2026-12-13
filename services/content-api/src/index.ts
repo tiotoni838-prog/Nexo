@@ -2,6 +2,7 @@ export interface Env {
   NEWS: KVNamespace;
   ASSETS: R2Bucket;
   ADMIN_TOKEN: string;
+  CHATGPT_ADMIN_TOKEN?: string;
 }
 
 const json = (value: unknown, status = 200) =>
@@ -29,13 +30,24 @@ const validHttpsUrl = (value: unknown) => {
 
 async function authorized(request: Request, env: Env): Promise<boolean> {
   const supplied = request.headers.get("authorization") ?? "";
-  const expected = "Bearer " + env.ADMIN_TOKEN;
-  if (!env.ADMIN_TOKEN || supplied.length !== expected.length) return false;
-  const a = new TextEncoder().encode(supplied);
-  const b = new TextEncoder().encode(expected);
-  let mismatch = 0;
-  for (let i = 0; i < a.length; i++) mismatch |= a[i] ^ b[i];
-  return mismatch === 0;
+  const candidates = [env.ADMIN_TOKEN, env.CHATGPT_ADMIN_TOKEN].filter(
+    (value): value is string => typeof value === "string" && value.length >= 32,
+  );
+  const encoder = new TextEncoder();
+  let accepted = false;
+  for (const token of candidates) {
+    const expected = encoder.encode("Bearer " + token);
+    const actual = encoder.encode(supplied);
+    // Compare a fixed number of bytes for each candidate; never return early
+    // when a candidate has a matching prefix or length.
+    let mismatch = actual.length ^ expected.length;
+    const limit = Math.max(actual.length, expected.length);
+    for (let i = 0; i < limit; i++) {
+      mismatch |= (actual[i] ?? 0) ^ (expected[i] ?? 0);
+    }
+    accepted = accepted || mismatch === 0;
+  }
+  return accepted;
 }
 
 async function listNews(env: Env) {
