@@ -157,6 +157,13 @@ class _UpdatesPageState extends State<UpdatesPage> {
                                     fontWeight: FontWeight.bold)),
                             const SizedBox(height: 8),
                             Text(release.releaseNotes),
+                            const SizedBox(height: 10),
+                            Text(
+                              'Origen de la actualización: ${release.source ?? 'Fuente no indicada'}',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Colors.blueGrey,
+                                  ),
+                            ),
                             const SizedBox(height: 14),
                             FilledButton.icon(
                               onPressed: () => launchUrl(
