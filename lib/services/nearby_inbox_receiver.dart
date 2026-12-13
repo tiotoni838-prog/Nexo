@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:nearby/nearby.dart';
 
+import '../domain/message_envelope.dart';
 import '../storage/message_inbox_store.dart';
 
 class InboxReceiveEvent {
@@ -41,9 +42,17 @@ class NearbyInboxReceiver {
       try {
         final decoded = jsonDecode(utf8.decode(payload.bytes!));
         if (decoded is! Map || decoded['type'] != 'message') return;
+        final transportPeerId = payload.peerId as String?;
+        if (transportPeerId == null || transportPeerId.trim().isEmpty) {
+          throw const FormatException('Received payload has no authenticated transport peer ID.');
+        }
+        final envelope = MessageEnvelope.decode(payload.bytes!);
+        if (envelope.message.senderId != transportPeerId) {
+          throw const FormatException('Message sender does not match the authenticated transport peer.');
+        }
         final result = await inbox.insert(
           encodedEnvelope: payload.bytes!,
-          transportPeerId: 'nearby-session-unverified',
+          transportPeerId: transportPeerId,
         );
         if (_events.isClosed) return;
         _events.add(InboxReceiveEvent(result: result));
