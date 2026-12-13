@@ -456,7 +456,7 @@ class _ChatsPageState extends State<ChatsPage> {
               },
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Los sobres se conservan cifrados. El contenido no se muestra hasta integrar y verificar el cifrado de extremo a extremo.',
               style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
             ),
@@ -473,7 +473,7 @@ class _MyNexoCodeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Card(
         elevation: 0,
-        color: const Color(0xFFE3F4F0),
+        color: Theme.of(context).colorScheme.secondaryContainer,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -501,7 +501,7 @@ class _MyNexoCodeCard extends StatelessWidget {
                 children: [
                   const Row(
                     children: [
-                      Icon(Icons.qr_code_2_rounded, color: Color(0xFF087E70)),
+                      Icon(Icons.qr_code_2_rounded, color: Theme.of(context).colorScheme.primary),
                       SizedBox(width: 9),
                       Expanded(
                         child: Text(
@@ -515,7 +515,7 @@ class _MyNexoCodeCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     device.displayName,
-                    style: const TextStyle(color: Color(0xFF365B55)),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSecondaryContainer),
                   ),
                   const SizedBox(height: 8),
                   SelectableText(
@@ -524,7 +524,7 @@ class _MyNexoCodeCard extends StatelessWidget {
                       fontSize: 13,
                       letterSpacing: 0.3,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF174E45),
+                      color: Theme.of(context).colorScheme.onSecondaryContainer,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -547,7 +547,7 @@ class _MyNexoCodeCard extends StatelessWidget {
                   ),
                   const Text(
                     'Comparte este código con alguien para identificar tu dispositivo. Por ahora no es una cuenta verificada ni permite enviar mensajes por sí solo.',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF365B55), height: 1.35),
+                    style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSecondaryContainer, height: 1.35),
                   ),
                 ],
               );
@@ -1103,12 +1103,12 @@ class _SettingsPageState extends State<SettingsPage> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
           children: [
             const Text(
-              'Fondo de pantalla',
+              'Colores y apariencia',
               style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 5),
             const Text(
-              'Elige el ambiente visual de NEXO RED. El cambio se guarda en este dispositivo.',
+              'Elige una paleta de color. El tema se aplica a las superficies y textos de toda la aplicación.',
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
             ),
             const SizedBox(height: 14),
@@ -1222,15 +1222,29 @@ class _SettingsPageState extends State<SettingsPage> {
 class NoticeCard extends StatelessWidget {
   const NoticeCard({super.key});
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(17),
-    decoration: BoxDecoration(color: const Color(0xFFEAF0FF), borderRadius: BorderRadius.circular(20)),
-    child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(Icons.info_outline_rounded, color: Color(0xFF3558CE)),
-      SizedBox(width: 12),
-      Expanded(child: Text('Versión de desarrollo: puedes buscar dispositivos cercanos y verificar el PIN de conexión. El envío de mensajes y el intercambio autenticado de claves todavía no están integrados.', style: TextStyle(height: 1.4, color: Color(0xFF263B78)))),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, color: colors.primary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Versión de desarrollo: puedes buscar dispositivos cercanos y verificar el PIN de conexión. El envío de mensajes y el intercambio autenticado de claves todavía no están integrados.',
+              style: TextStyle(height: 1.4, color: colors.onSecondaryContainer),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class EmptyPanel extends StatelessWidget {
@@ -1243,7 +1257,7 @@ class EmptyPanel extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
     decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22)),
     child: Column(children: [
-      Icon(icon, size: 42, color: const Color(0xFF7182B7)),
+      Icon(icon, size: 42, color: Theme.of(context).colorScheme.primary),
       const SizedBox(height: 14),
       Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
       const SizedBox(height: 7),
@@ -1260,7 +1274,7 @@ class NetworkTile extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     color: Theme.of(context).colorScheme.surface,
     child: ListTile(
-      leading: CircleAvatar(backgroundColor: const Color(0xFFEAF0FF), child: Icon(icon, color: const Color(0xFF4268F5))),
+      leading: CircleAvatar(backgroundColor: Theme.of(context).colorScheme.secondaryContainer, child: Icon(icon, color: Theme.of(context).colorScheme.primary)),
       title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
       subtitle: Text(detail),
     ),
