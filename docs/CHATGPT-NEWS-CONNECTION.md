@@ -32,13 +32,13 @@ Cuando Wrangler lo solicite, pega el token generado. Después despliega el Worke
 npx wrangler deploy
 ```
 
-El secreto `ADMIN_TOKEN` es el que valida las operaciones administrativas.
+El secreto `ADMIN_TOKEN` valida el bot de Discord y `CHATGPT_ADMIN_TOKEN` valida el acceso independiente del GPT. Ambos pueden administrar noticias, pero deben ser distintos.
 
 ## Compartirlo entre servicios sin publicarlo
 
-Configura exactamente el mismo valor, siempre en campos privados:
-- Cloudflare Worker: `ADMIN_TOKEN`.
-- Servicio privado del bot Discord: `NEXO_ADMIN_TOKEN`.
+Genera un segundo token independiente para ChatGPT y guárdalo en los campos privados correspondientes:
+- Cloudflare Worker: `CHATGPT_ADMIN_TOKEN` (secreto independiente).
+- Servicio privado del bot Discord: `NEXO_ADMIN_TOKEN` (el mismo valor que `ADMIN_TOKEN` en Cloudflare).
 - GitHub Actions: Repository Secret `NEXO_ADMIN_TOKEN`, si el workflow de despliegue lo necesita.
 - GPT personalizado: autenticación de la Action → API Key → Bearer, pegando el token en el campo secreto.
 
@@ -61,10 +61,10 @@ El GPT tendrá permisos administrativos equivalentes al token: puede listar, pub
 El bot continúa usando:
 - `DISCORD_TOKEN`: secreto independiente emitido por Discord Developer Portal.
 - `NEXO_CONTENT_API`: URL HTTPS del Worker.
-- `NEXO_ADMIN_TOKEN`: el mismo secreto administrativo del Worker.
+- `CHATGPT_ADMIN_TOKEN`: el mismo secreto administrativo del Worker.
 
 El token de Discord no es el token de NEXO. Nunca se intercambian ni se pegan uno en el lugar del otro.
 
 ## Revocación
 
-Si el token se comparte accidentalmente, genera uno nuevo, actualiza `ADMIN_TOKEN` en Cloudflare y actualiza los secretos del bot, GitHub y GPT. El token anterior deja de servir después de que el Worker use el nuevo secreto.
+Si el token se comparte accidentalmente, genera uno nuevo, actualiza `ADMIN_TOKEN` y/o `CHATGPT_ADMIN_TOKEN` en Cloudflare, y sincroniza únicamente los servicios que usen el token rotado. El token anterior deja de servir después de que el Worker use el nuevo secreto.
