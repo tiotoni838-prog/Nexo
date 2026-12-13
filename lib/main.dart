@@ -356,7 +356,7 @@ class PageFrame extends StatelessWidget {
     children: [
       Text(title, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1)),
       const SizedBox(height: 5),
-      Text(subtitle, style: const TextStyle(color: Colors.blueGrey)),
+      Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height: 24),
       child,
     ],
@@ -438,7 +438,7 @@ class _ChatsPageState extends State<ChatsPage> {
                 }
                 return Column(
                   children: messages.reversed.map((entry) => Card(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.surface,
                     child: ListTile(
                       leading: const CircleAvatar(
                         child: Icon(Icons.lock_outline_rounded),
@@ -458,7 +458,7 @@ class _ChatsPageState extends State<ChatsPage> {
             const SizedBox(height: 8),
             const Text(
               'Los sobres se conservan cifrados. El contenido no se muestra hasta integrar y verificar el cifrado de extremo a extremo.',
-              style: TextStyle(fontSize: 12, color: Colors.blueGrey, height: 1.4),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
             ),
           ],
         ),
@@ -730,7 +730,7 @@ class _ContactsPageState extends State<ContactsPage> {
                 return Column(
                   children: contacts
                       .map((contact) => Card(
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.surface,
                             child: ListTile(
                               leading: const CircleAvatar(
                                 child: Icon(Icons.person_outline_rounded),
@@ -755,7 +755,7 @@ class _ContactsPageState extends State<ContactsPage> {
             const SizedBox(height: 12),
             const Text(
               'Los contactos se guardan localmente. Su identificador todavía no está verificado criptográficamente.',
-              style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
             ),
           ],
         ),
@@ -942,7 +942,7 @@ class _NetworkPageState extends State<NetworkPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Card(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -956,7 +956,7 @@ class _NetworkPageState extends State<NetworkPage> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    Text(_status, style: const TextStyle(color: Colors.blueGrey, height: 1.4)),
+                    Text(_status, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4)),
                     const SizedBox(height: 14),
                     FilledButton.icon(
                       onPressed: _busy || _controller == null ? null : _startNearby,
@@ -985,7 +985,7 @@ class _NetworkPageState extends State<NetworkPage> {
               )
             else
               ..._peers.map((peer) => Card(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.surface,
                     child: ListTile(
                       leading: const CircleAvatar(child: Icon(Icons.devices_rounded)),
                       title: Text(peer.displayName),
@@ -1010,7 +1010,7 @@ class _NetworkPageState extends State<NetworkPage> {
             const SizedBox(height: 8),
             const Text(
               'La conexión cercana transporta datos entre dispositivos. El cifrado de extremo a extremo de NEXO RED y la identidad criptográfica aún deben añadirse antes de usarla para conversaciones privadas.',
-              style: TextStyle(fontSize: 12, color: Colors.blueGrey, height: 1.4),
+              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
             ),
           ],
         ),
@@ -1109,7 +1109,7 @@ class _SettingsPageState extends State<SettingsPage> {
             const SizedBox(height: 5),
             const Text(
               'Elige el ambiente visual de NEXO RED. El cambio se guarda en este dispositivo.',
-              style: TextStyle(color: Colors.blueGrey, height: 1.4),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
             ),
             const SizedBox(height: 14),
             for (var i = 0; i < NexoAppearance.wallpapers.length; i++)
@@ -1241,13 +1241,13 @@ class EmptyPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22)),
     child: Column(children: [
       Icon(icon, size: 42, color: const Color(0xFF7182B7)),
       const SizedBox(height: 14),
       Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
       const SizedBox(height: 7),
-      Text(detail, textAlign: TextAlign.center, style: const TextStyle(color: Colors.blueGrey, height: 1.4)),
+      Text(detail, textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4)),
     ]),
   );
 }
@@ -1258,7 +1258,7 @@ class NetworkTile extends StatelessWidget {
   const NetworkTile({super.key, required this.icon, required this.name, required this.detail});
   @override
   Widget build(BuildContext context) => Card(
-    color: Colors.white,
+    color: Theme.of(context).colorScheme.surface,
     child: ListTile(
       leading: CircleAvatar(backgroundColor: const Color(0xFFEAF0FF), child: Icon(icon, color: const Color(0xFF4268F5))),
       title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -1317,7 +1317,7 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
 
   @override
   Widget build(BuildContext context) => Card(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         margin: const EdgeInsets.only(bottom: 10),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -1361,7 +1361,7 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
                         child: SelectableText(
                           identity.deviceId,
                           style: const TextStyle(
-                              fontSize: 12, color: Colors.blueGrey),
+                              fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ),
                       IconButton(
@@ -1385,7 +1385,7 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
                   const SizedBox(height: 6),
                   const Text(
                     'Este es tu ID para compartir con otro usuario. Es local a esta instalación; todavía no verifica identidades ni crea una cuenta.',
-                    style: TextStyle(fontSize: 12, color: Colors.blueGrey),
+                    style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               );
