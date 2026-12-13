@@ -57,7 +57,6 @@ class _UpdatesPageState extends State<UpdatesPage> {
           FutureBuilder<PackageInfo>(
             future: _current,
             builder: (context, snapshot) => Card(
-              color: Colors.white,
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Column(
@@ -145,7 +144,6 @@ class _UpdatesPageState extends State<UpdatesPage> {
                       );
                     }
                     return Card(
-                      color: Colors.white,
                       child: Padding(
                         padding: const EdgeInsets.all(18),
                         child: Column(
@@ -200,7 +198,8 @@ class _UpdateMessage extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 38),
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(22)),
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(22)),
         child: Column(
           children: [
             Icon(icon, size: 42, color: const Color(0xFF7182B7)),
