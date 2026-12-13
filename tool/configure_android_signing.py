@@ -30,11 +30,11 @@ def main() -> int:
     present = [bool(value) for value in values.values()]
     if not any(present):
         print(
-            "::warning::Android signing secrets are not configured. "
-            "This APK uses the runner's temporary debug signing key and "
-            "cannot be promised as an in-place upgrade."
+            "::error::Android release signing is mandatory. Configure all four "
+            "ANDROID_KEYSTORE_* secrets before publishing. Refusing to create "
+            "a release APK signed with a temporary runner debug key."
         )
-        return 0
+        return 1
     if not all(present):
         missing = ", ".join(name for name, value in values.items() if not value)
         print(f"::error::Missing Android signing secrets: {missing}")
