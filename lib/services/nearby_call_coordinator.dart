@@ -1,0 +1,214 @@
+import 'dart:async';
+
+import '../domain/call_signal.dart';
+import 'nearby_discovery_controller.dart';
+import 'webrtc_call_engine.dart';
+
+class CallCoordinatorEvent {
+  const CallCoordinatorEvent({
+    this.incomingOffer,
+    this.status,
+    this.error,
+  });
+
+  final CallSignal? incomingOffer;
+  final String? status;
+  final Object? error;
+}
+
+/// Connects Nearby's signaling stream to the WebRTC media engine.
+/// Incoming offers are surfaced to the UI for explicit user acceptance.
+class NearbyCallCoordinator {
+  NearbyCallCoordinator({
+    required this.nearby,
+    required this.localDeviceId,
+  });
+
+  final NearbyDiscoveryController nearby;
+  final String localDeviceId;
+
+  final StreamController<CallCoordinatorEvent> _events =
+      StreamController<CallCoordinatorEvent>.broadcast();
+  StreamSubscription<CallSignalReceiveEvent>? _incomingSubscription;
+  StreamSubscription<CallSignal>? _outgoingSubscription;
+  StreamSubscription<String>? _stateSubscription;
+  WebRtcCallEngine? _engine;
+  String? _remoteDeviceId;
+  String? _callId;
+  bool _disposed = false;
+
+  Stream<CallCoordinatorEvent> get events => _events.stream;
+  WebRtcCallEngine? get engine => _engine;
+  bool get hasActiveCall => _engine != null;
+
+  void start() {
+    if (_incomingSubscription != null) return;
+    _incomingSubscription = nearby.callSignalEvents.listen(_handleIncoming);
+  }
+
+  Future<void> startOutgoing({
+    required String remoteDeviceId,
+    required String callId,
+    bool withVideo = true,
+  }) async {
+    _ensureAvailable();
+    if (remoteDeviceId.trim().isEmpty ||
+        remoteDeviceId == localDeviceId ||
+        callId.trim().isEmpty) {
+      throw ArgumentError('Invalid remote device or call ID.');
+    }
+    final engine = WebRtcCallEngine(
+      localDeviceId: localDeviceId,
+      remoteDeviceId: remoteDeviceId,
+      callId: callId,
+    );
+    _attach(engine);
+    final offer = await engine.createOffer(withVideo: withVideo);
+    await nearby.sendCallSignal(remoteDeviceId, offer);
+  }
+
+  Future<void> acceptIncoming(
+    CallSignal offer, {
+    bool withVideo = true,
+  }) async {
+    _ensureAvailable();
+    if (offer.type != CallSignalType.offer ||
+        offer.toDeviceId != localDeviceId ||
+        offer.fromDeviceId.trim().isEmpty) {
+      throw ArgumentError('Invalid incoming call offer.');
+    }
+    final engine = WebRtcCallEngine(
+      localDeviceId: localDeviceId,
+      remoteDeviceId: offer.fromDeviceId,
+      callId: offer.callId,
+    );
+    _attach(engine);
+    final answer = await engine.acceptOffer(offer, withVideo: withVideo);
+    await nearby.sendCallSignal(offer.fromDeviceId, answer);
+  }
+
+  Future<void> rejectIncoming(CallSignal offer,
+      {String reason = 'declined'}) async {
+    if (offer.type != CallSignalType.offer ||
+        offer.toDeviceId != localDeviceId) {
+      throw ArgumentError('Invalid incoming call offer.');
+    }
+    final signal = CallSignal(
+      callId: offer.callId,
+      fromDeviceId: localDeviceId,
+      toDeviceId: offer.fromDeviceId,
+      type: CallSignalType.reject,
+      createdAt: DateTime.now().toUtc(),
+      reason: reason.length > 256 ? reason.substring(0, 256) : reason,
+    );
+    await nearby.sendCallSignal(offer.fromDeviceId, signal);
+  }
+
+  Future<void> hangUp() async {
+    final engine = _engine;
+    if (engine == null) return;
+    await engine.hangUp();
+    _clearEngineReferences();
+  }
+
+  void _attach(WebRtcCallEngine engine) {
+    _engine = engine;
+    _remoteDeviceId = engine.remoteDeviceId;
+    _callId = engine.callId;
+    _outgoingSubscription = engine.outboundSignals.listen((signal) {
+      _sendSignal(signal);
+    }, onError: _emitError);
+    _stateSubscription = engine.states.listen((state) {
+      _emit(CallCoordinatorEvent(status: state));
+    }, onError: _emitError);
+  }
+
+  void _handleIncoming(CallSignalReceiveEvent event) {
+    if (_disposed) return;
+    if (event.error != null) {
+      _emitError(event.error!);
+      return;
+    }
+    final signal = event.signal;
+    if (signal == null) return;
+    if (signal.type == CallSignalType.offer) {
+      if (_engine != null) {
+        rejectIncoming(signal, reason: 'busy').catchError(_emitError);
+      } else {
+        _emit(CallCoordinatorEvent(incomingOffer: signal));
+      }
+      return;
+    }
+    final engine = _engine;
+    if (engine == null ||
+        signal.callId != _callId ||
+        signal.fromDeviceId != _remoteDeviceId) {
+      _emitError(StateError('Received a signal for an unknown call.'));
+      return;
+    }
+    switch (signal.type) {
+      case CallSignalType.answer:
+        engine.acceptAnswer(signal).catchError(_emitError);
+        break;
+      case CallSignalType.iceCandidate:
+        engine.addRemoteCandidate(signal).catchError(_emitError);
+        break;
+      case CallSignalType.reject:
+        _emit(CallCoordinatorEvent(status: 'call_rejected'));
+        _disposeActiveEngine();
+        break;
+      case CallSignalType.hangup:
+        _emit(CallCoordinatorEvent(status: 'remote_hangup'));
+        _disposeActiveEngine();
+        break;
+      case CallSignalType.offer:
+        break;
+    }
+  }
+
+  void _sendSignal(CallSignal signal) {
+    nearby.sendCallSignal(signal.toDeviceId, signal).catchError(_emitError);
+  }
+
+  Future<void> _disposeActiveEngine() async {
+    final engine = _engine;
+    _clearEngineReferences();
+    await engine?.dispose();
+  }
+
+  void _clearEngineReferences() {
+    _engine = null;
+    _remoteDeviceId = null;
+    _callId = null;
+    _outgoingSubscription?.cancel();
+    _stateSubscription?.cancel();
+    _outgoingSubscription = null;
+    _stateSubscription = null;
+  }
+
+  void _emitError(Object error) {
+    if (!_events.isClosed) _events.add(CallCoordinatorEvent(error: error));
+  }
+
+  void _emit(CallCoordinatorEvent event) {
+    if (!_events.isClosed) _events.add(event);
+  }
+
+  void _ensureAvailable() {
+    if (_disposed) throw StateError('Call coordinator is disposed.');
+    if (_engine != null) throw StateError('Another call is already active.');
+  }
+
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    await _incomingSubscription?.cancel();
+    _incomingSubscription = null;
+    await _outgoingSubscription?.cancel();
+    await _stateSubscription?.cancel();
+    final engine = _engine;
+    _clearEngineReferences();
+    await engine?.dispose();
+    await _events.close();
+  }
+}
