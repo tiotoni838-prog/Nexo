@@ -52,22 +52,47 @@ class AppRelease {
 }
 
 bool _validVersion(String value) =>
-    RegExp(r'^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$').hasMatch(value);
+    RegExp(r'^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$')
+        .hasMatch(value);
 
 int compareVersions(String left, String right) {
-  List<int> parts(String value) => value
-      .split(RegExp(r'[-+]'))
-      .first
-      .split('.')
-      .map(int.parse)
-      .toList();
-  final a = parts(left);
-  final b = parts(right);
+  final leftParts = _parseVersion(left);
+  final rightParts = _parseVersion(right);
+
   for (var i = 0; i < 3; i++) {
-    final result = a[i].compareTo(b[i]);
+    final result = leftParts.core[i].compareTo(rightParts.core[i]);
     if (result != 0) return result;
   }
-  return 0;
+
+  final a = leftParts.prerelease;
+  final b = rightParts.prerelease;
+  if (a.isEmpty && b.isEmpty) return 0;
+  if (a.isEmpty) return 1;
+  if (b.isEmpty) return -1;
+
+  for (var i = 0; i < a.length && i < b.length; i++) {
+    final leftId = a[i];
+    final rightId = b[i];
+    if (leftId == rightId) continue;
+    final leftNumeric = int.tryParse(leftId);
+    final rightNumeric = int.tryParse(rightId);
+    if (leftNumeric != null && rightNumeric != null) {
+      return leftNumeric.compareTo(rightNumeric);
+    }
+    if (leftNumeric != null) return -1;
+    if (rightNumeric != null) return 1;
+    return leftId.compareTo(rightId);
+  }
+  return a.length.compareTo(b.length);
+}
+
+({List<int> core, List<String> prerelease}) _parseVersion(String value) {
+  final withoutBuildMetadata = value.split('+').first;
+  final pieces = withoutBuildMetadata.split('-');
+  final core = pieces.first.split('.').map(int.parse).toList();
+  final prerelease =
+      pieces.length > 1 ? pieces.sublist(1).join('-').split('.') : <String>[];
+  return (core: core, prerelease: prerelease);
 }
 
 bool isReleaseNewer(
