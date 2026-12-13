@@ -1,0 +1,32 @@
+name: NEXO RED Agent Bridge checks
+
+on:
+  push:
+    branches: [nexo-red-development, main]
+    paths:
+      - "services/agent-bridge/**"
+      - "docs/NEXO-RED-PRIVATE-ASSISTANT-HANDOFF.md"
+      - ".github/workflows/nexo-agent-bridge-check.yml"
+  pull_request:
+    paths:
+      - "services/agent-bridge/**"
+      - "docs/NEXO-RED-PRIVATE-ASSISTANT-HANDOFF.md"
+      - ".github/workflows/nexo-agent-bridge-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install bridge dependencies
+        working-directory: services/agent-bridge
+        run: npm install --no-audit --no-fund
+      - name: Syntax checks
+        working-directory: services/agent-bridge
+        run: npm run check
