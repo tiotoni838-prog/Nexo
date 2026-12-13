@@ -136,15 +136,18 @@ class CallSignal {
         if (sdp == null || sdp!.trim().isEmpty || candidate != null) {
           throw ArgumentError('Offer/answer requires SDP only.');
         }
+        break;
       case CallSignalType.iceCandidate:
         if (candidate == null || candidate!.trim().isEmpty || sdp != null) {
           throw ArgumentError('ICE signal requires a candidate only.');
         }
+        break;
       case CallSignalType.reject:
       case CallSignalType.hangup:
         if (sdp != null || candidate != null) {
           throw ArgumentError('Control signals cannot contain media data.');
         }
+        break;
     }
   }
 }
