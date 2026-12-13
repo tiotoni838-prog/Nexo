@@ -36,7 +36,7 @@ class NearbyCallSignalChannel {
       if (payload.type != PayloadType.bytes || payload.bytes == null) return;
       try {
         final raw = jsonDecode(utf8.decode(payload.bytes!));
-        if (raw is! Map || raw['type'] != 'call_signal') return;
+        if (raw is! Map || raw['kind'] != 'call_signal') return;
         final signal = CallSignal.decode(payload.bytes!);
         if (signal.toDeviceId != localDeviceId) {
           throw const FormatException('Call signal addressed to another device.');
@@ -60,7 +60,7 @@ class NearbyCallSignalChannel {
         signal.toDeviceId != peerId) {
       throw ArgumentError('Call signal peer and device IDs do not match.');
     }
-    final json = signal.toJson()..['type'] = 'call_signal';
+    final json = signal.toJson()..['kind'] = 'call_signal';
     final bytes = Uint8List.fromList(utf8.encode(jsonEncode(json)));
     if (bytes.length > CallSignal.maxEncodedBytes) {
       throw ArgumentError('Call signaling message exceeds the size limit.');
