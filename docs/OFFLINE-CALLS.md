@@ -4,11 +4,12 @@
 La aplicación todavía NO tiene llamadas verificadas en dispositivos reales. Ya existe un motor WebRTC en
 `lib/services/webrtc_call_engine.dart`: prepara micrófono/cámara, crea ofertas y respuestas SDP,
 intercambia candidatos ICE, mantiene candidatos recibidos antes del SDP y expone estados y pistas remotas.
-`lib/services/nearby_call_coordinator.dart` conecta ese motor con el canal Nearby y deja las llamadas entrantes
-pendientes de aceptación explícita por la interfaz. El motor se configura sin servidores STUN/TURN, por lo que
-solo intenta rutas ICE locales. La dependencia `flutter_webrtc` está añadida y el script de CI configura
-permisos de cámara y micrófono. Aún falta conectar el coordinador a la pantalla de llamadas y validar
-compilación y pruebas físicas.
+`lib/services/nearby_call_coordinator.dart` conecta ese motor con Nearby, gestiona llamadas entrantes y
+ordena los candidatos ICE antes/después del intercambio SDP. La pantalla `CallsPage` ya permite buscar
+dispositivos, aprobar conexiones mediante PIN, iniciar llamadas de voz/vídeo, aceptar o rechazar llamadas,
+activar/desactivar micrófono y cámara, cambiar cámara y colgar. La dependencia `flutter_webrtc` está añadida;
+el script de CI configura permisos de cámara y micrófono. Aún falta confirmar que el código compile en todas
+las plataformas y realizar pruebas físicas; la interfaz no demuestra por sí sola que una llamada haya conectado.
 
 ## Arquitectura objetivo
 
@@ -22,9 +23,7 @@ compilación y pruebas físicas.
 4. El audio/vídeo se transmite por una ruta IP local de suficiente capacidad:
    Wi-Fi local o Wi-Fi peer-to-peer compatible. La sesión Nearby solo actúa
    como señalización/control si el transporte de medios WebRTC usa esa ruta IP.
-5. El usuario ve estados reales: llamando, sonando, conectando, activa,
-   reconectando, finalizada o fallida. Nunca se muestra «conectada» hasta que
-   WebRTC confirme `connected`.
+5. La pantalla muestra el estado de señalización y los estados de conexión de WebRTC. La llamada solo debe considerarse activa cuando el estado nativo confirme `connected`.
 
 ## Límites físicos y de plataforma
 
