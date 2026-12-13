@@ -520,7 +520,7 @@ class _MyNexoCodeCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   SelectableText(
                     device.deviceId,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       letterSpacing: 0.3,
                       fontWeight: FontWeight.w700,
