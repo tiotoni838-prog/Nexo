@@ -4,16 +4,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/message.dart';
 
-/// A small persistent outbox for already-encrypted messages.
+/// Persistent outbox for already-encrypted messages.
 ///
-/// This is a first storage milestone, not a replacement for a transactional
-/// database. Keep payloads small; a later SQLite/Drift migration is required
-/// before large attachments or high-volume use.
+/// SharedPreferences is a bounded first-stage store, not a transactional
+/// database. Move high-volume queues and attachments to SQLite/Drift.
 class MessageQueueStore {
   MessageQueueStore({SharedPreferences? preferences})
       : _preferencesOverride = preferences;
 
   static const _storageKey = 'nexo_red.encrypted_outbox.v1';
+  static const maxMessages = 500;
+  static const maxQueueBytes = 5 * 1024 * 1024;
+
   final SharedPreferences? _preferencesOverride;
   SharedPreferences? _preferences;
   Future<void> _writeTail = Future<void>.value();
@@ -32,13 +34,24 @@ class MessageQueueStore {
     if (decoded is! List) {
       throw const FormatException('Outbox data must be a JSON list.');
     }
-    return decoded
-        .whereType<Map<String, dynamic>>()
-        .map(QueuedMessage.fromJson)
-        .toList(growable: true);
+    final entries = <QueuedMessage>[];
+    for (final value in decoded) {
+      if (value is! Map) {
+        throw const FormatException('Outbox contains a malformed entry.');
+      }
+      try {
+        entries.add(QueuedMessage.fromJson(Map<String, dynamic>.from(value)));
+      } on Object {
+        throw const FormatException('Outbox contains a malformed entry.');
+      }
+    }
+    if (entries.length > maxMessages ||
+        _encodedSize(entries) > maxQueueBytes) {
+      throw const FormatException('Outbox exceeds its storage limits.');
+    }
+    return entries;
   }
 
-  /// Returns messages that are waiting for a transport adapter.
   Future<List<QueuedMessage>> getReadyToSend() async => (await getAll())
       .where((entry) => entry.state == MessageDeliveryState.queuedLocally)
       .toList(growable: false);
@@ -53,11 +66,15 @@ class MessageQueueStore {
   Future<void> enqueue(EncryptedMessage message) => _serialize(() async {
         final entries = await getAll();
         if (entries.any((entry) => entry.message.id == message.id)) return;
-        entries.add(QueuedMessage(
-          message: message,
-          state: MessageDeliveryState.queuedLocally,
-        ));
-        await _save(entries);
+        final updated = [
+          ...entries,
+          QueuedMessage(
+            message: message,
+            state: MessageDeliveryState.queuedLocally,
+          ),
+        ];
+        _validateCapacity(updated);
+        await _save(updated);
       });
 
   Future<void> setState(
@@ -89,7 +106,17 @@ class MessageQueueStore {
         await prefs.remove(_storageKey);
       });
 
+  void _validateCapacity(List<QueuedMessage> entries) {
+    if (entries.length > maxMessages || _encodedSize(entries) > maxQueueBytes) {
+      throw StateError('Encrypted outbox is full; send or remove queued messages before adding more.');
+    }
+  }
+
+  int _encodedSize(List<QueuedMessage> entries) =>
+      utf8.encode(jsonEncode(entries.map((entry) => entry.toJson()).toList())).length;
+
   Future<void> _save(List<QueuedMessage> entries) async {
+    _validateCapacity(entries);
     final prefs = await _prefs;
     final raw = jsonEncode(entries.map((entry) => entry.toJson()).toList());
     final saved = await prefs.setString(_storageKey, raw);
