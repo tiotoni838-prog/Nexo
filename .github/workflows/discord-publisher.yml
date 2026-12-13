@@ -1,0 +1,31 @@
+name: Discord Publisher
+
+on:
+  push:
+    branches: [nexo-red-development, main]
+    paths:
+      - "services/discord-publisher/**"
+      - ".github/workflows/discord-publisher.yml"
+  pull_request:
+    paths:
+      - "services/discord-publisher/**"
+      - ".github/workflows/discord-publisher.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/discord-publisher
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JavaScript syntax
+        run: npm run check
