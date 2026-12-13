@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:uuid/uuid.dart';
 
 import 'domain/contact.dart';
 import 'domain/device_identity.dart';
@@ -14,6 +16,8 @@ import 'storage/message_inbox_store.dart';
 import 'pages/news_page.dart';
 import 'pages/updates_page.dart';
 import 'services/update_prompt.dart';
+import 'services/nearby_call_coordinator_stub.dart'
+    if (dart.library.io) 'services/nearby_call_coordinator.dart' as call_platform;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -630,35 +634,434 @@ class _MyNexoCodeCard extends StatelessWidget {
       );
 }
 
-class CallsPage extends StatelessWidget {
+class CallsPage extends StatefulWidget {
   const CallsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const PageFrame(
-        title: 'Llamadas',
-        subtitle: 'Audio y videollamadas de NEXO RED.',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  State<CallsPage> createState() => _CallsPageState();
+}
+
+class _CallsPageState extends State<CallsPage> {
+  nearby_platform.NearbyDiscoveryController? _nearby;
+  call_platform.NearbyCallCoordinator? _coordinator;
+  StreamSubscription<dynamic>? _peersSubscription;
+  StreamSubscription<dynamic>? _requestsSubscription;
+  StreamSubscription<dynamic>? _statesSubscription;
+  StreamSubscription<dynamic>? _callsSubscription;
+  final Set<String> _connectedPeerIds = {};
+  final Set<String> _pinDialogs = {};
+  final RTCVideoRenderer _localRenderer = RTCVideoRenderer();
+  final RTCVideoRenderer _remoteRenderer = RTCVideoRenderer();
+  List<dynamic> _peers = [];
+  String _status = 'Preparando la identidad de este dispositivo...';
+  bool _busy = false;
+  bool _microphoneEnabled = true;
+  bool _cameraEnabled = true;
+  bool _renderersReady = false;
+  String? _incomingDialogCallId;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeCalls();
+  }
+
+  Future<void> _initializeCalls() async {
+    try {
+      await _localRenderer.initialize();
+      await _remoteRenderer.initialize();
+      if (!mounted) return;
+      setState(() => _renderersReady = true);
+      final identity = await DeviceIdentityStore().getOrCreate();
+      if (!mounted) return;
+      final nearby = nearby_platform.NearbyDiscoveryController(
+        localPeerId: identity.deviceId,
+        displayName: identity.displayName,
+      );
+      final coordinator = call_platform.NearbyCallCoordinator(
+        nearby: nearby,
+        localDeviceId: identity.deviceId,
+      );
+      _nearby = nearby;
+      _coordinator = coordinator;
+      coordinator.start();
+      _peersSubscription = nearby.discoveredPeers.listen((peers) {
+        if (mounted) setState(() => _peers = List<dynamic>.from(peers));
+      });
+      _requestsSubscription = nearby.connectionRequests.listen(_showConnectionRequest);
+      _statesSubscription = nearby.peerStates.listen(_handlePeerState);
+      _callsSubscription = coordinator.events.listen(_handleCallEvent);
+      if (mounted) {
+        setState(() => _status = 'Listo. Busca dispositivos y conecta uno antes de llamar.');
+      }
+    } catch (error) {
+      if (mounted) setState(() => _status = 'No se pudo preparar llamadas: $error');
+    }
+  }
+
+  Future<void> _startDiscovery() async {
+    final nearby = _nearby;
+    if (nearby == null || _busy) return;
+    setState(() {
+      _busy = true;
+      _status = 'Solicitando permisos y buscando dispositivos cercanos...';
+    });
+    try {
+      await nearby.start();
+      if (mounted) setState(() => _status = 'Búsqueda activa. El otro dispositivo también debe buscar.');
+    } catch (error) {
+      if (mounted) setState(() => _status = 'No se pudo iniciar Nearby: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _showConnectionRequest(dynamic request) async {
+    if (!mounted) return;
+    final nearby = _nearby;
+    if (nearby == null) return;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Solicitud de conexión'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const EmptyPanel(
-              icon: Icons.video_call_outlined,
-              title: 'Las llamadas están en desarrollo',
-              detail: 'Esta sección está preparada para el historial de llamadas y videollamadas. Todavía no hay un servicio de audio o vídeo conectado, así que no se pueden iniciar llamadas reales.',
-            ),
-            const SizedBox(height: 14),
-            const NetworkTile(
-              icon: Icons.call_rounded,
-              name: 'Llamadas de voz',
-              detail: 'Requieren señalización, conexión de audio y gestión de permisos.',
-            ),
-            const NetworkTile(
-              icon: Icons.video_call_rounded,
-              name: 'Videollamadas',
-              detail: 'Requieren cámara, micrófono, señalización y transporte de vídeo.',
+            Text('Dispositivo: ${request.peer.displayName}'),
+            const SizedBox(height: 12),
+            const Text('Compara este PIN con el que aparece en el otro dispositivo.'),
+            const SizedBox(height: 12),
+            SelectableText(
+              request.authenticationPin,
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, letterSpacing: 4),
             ),
           ],
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Rechazar')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('PIN coincide')),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (accepted == true) {
+      await nearby.acceptConnection(request.peer.id);
+    } else {
+      await nearby.rejectConnection(request.peer.id);
+    }
+  }
+
+  void _handlePeerState(dynamic update) {
+    if (!mounted) return;
+    final peerId = update.peer.id as String;
+    final state = update.state.name as String;
+    setState(() {
+      if (state == 'connected') {
+        _connectedPeerIds.add(peerId);
+        _pinDialogs.remove(peerId);
+        _status = 'Conexión local verificada con ${update.peer.displayName}.';
+      } else if (state == 'disconnected') {
+        _connectedPeerIds.remove(peerId);
+        _pinDialogs.remove(peerId);
+        _status = 'Se desconectó ${update.peer.displayName}.';
+      } else if (state == 'authenticating') {
+        _status = 'Compara el PIN de seguridad con ${update.peer.displayName}.';
+      }
+    });
+    if (state == 'authenticating' && _pinDialogs.add(peerId)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Verificación de seguridad'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Compara este PIN con ${update.peer.displayName}.'),
+                const SizedBox(height: 12),
+                SelectableText(
+                  update.sasPin ?? 'PIN negociándose',
+                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, letterSpacing: 4),
+                ),
+              ],
+            ),
+            actions: [FilledButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Entendido'))],
+          ),
+        ).then((_) => _pinDialogs.remove(peerId));
+      });
+    }
+  }
+
+  void _handleCallEvent(dynamic event) {
+    if (!mounted) return;
+    if (event.error != null) {
+      setState(() => _status = 'Error de llamada: ${event.error}');
+      return;
+    }
+    if (event.incomingOffer != null) {
+      _showIncomingCall(event.incomingOffer);
+      return;
+    }
+    setState(() => _status = event.status ?? _status);
+    _syncRenderers();
+  }
+
+  Future<void> _showIncomingCall(dynamic offer) async {
+    if (!mounted || _incomingDialogCallId == offer.callId) return;
+    _incomingDialogCallId = offer.callId as String;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Llamada entrante'),
+        content: const Text('Un dispositivo cercano quiere iniciar una llamada. ¿Quieres responder?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Rechazar')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Responder')),
+        ],
+      ),
+    );
+    _incomingDialogCallId = null;
+    if (!mounted) return;
+    try {
+      if (accepted == true) {
+        await _coordinator?.acceptIncoming(offer, withVideo: true);
+        _status = 'Aceptando llamada y conectando medios locales...';
+      } else {
+        await _coordinator?.rejectIncoming(offer);
+        _status = 'Llamada rechazada.';
+      }
+      _syncRenderers();
+    } catch (error) {
+      _status = 'No se pudo procesar la llamada: $error';
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _connect(dynamic peer) async {
+    try {
+      final result = await _nearby?.connect(peer);
+      if (mounted) setState(() => _status = result == true
+          ? 'Solicitud enviada a ${peer.displayName}. Compara el PIN en ambos dispositivos.'
+          : 'No se pudo completar la solicitud de conexión.');
+    } catch (error) {
+      if (mounted) setState(() => _status = 'Error al conectar: $error');
+    }
+  }
+
+  Future<void> _startCall(dynamic peer, {required bool video}) async {
+    final coordinator = _coordinator;
+    if (coordinator == null || coordinator.hasActiveCall || _busy) return;
+    setState(() {
+      _busy = true;
+      _status = video ? 'Preparando videollamada...' : 'Preparando llamada de voz...';
+    });
+    try {
+      await coordinator.startOutgoing(
+        remoteDeviceId: peer.id as String,
+        callId: const Uuid().v4(),
+        withVideo: video,
       );
+      _microphoneEnabled = true;
+      _cameraEnabled = video;
+      _syncRenderers();
+      if (mounted) setState(() => _status = 'Llamando a ${peer.displayName}...');
+    } catch (error) {
+      if (mounted) setState(() => _status = 'No se pudo iniciar la llamada: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _syncRenderers() {
+    if (!_renderersReady) return;
+    final engine = _coordinator?.engine;
+    _localRenderer.srcObject = engine?.localStream;
+    _remoteRenderer.srcObject = engine?.remoteStream;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleMicrophone() async {
+    final engine = _coordinator?.engine;
+    if (engine == null) return;
+    final next = !_microphoneEnabled;
+    await engine.setMicrophoneEnabled(next);
+    if (mounted) setState(() => _microphoneEnabled = next);
+  }
+
+  Future<void> _toggleCamera() async {
+    final engine = _coordinator?.engine;
+    if (engine == null) return;
+    final next = !_cameraEnabled;
+    await engine.setCameraEnabled(next);
+    if (mounted) setState(() => _cameraEnabled = next);
+  }
+
+  Future<void> _switchCamera() async {
+    try {
+      await _coordinator?.engine?.switchCamera();
+    } catch (error) {
+      if (mounted) setState(() => _status = 'No se pudo cambiar la cámara: $error');
+    }
+  }
+
+  Future<void> _hangUp() async {
+    try {
+      await _coordinator?.hangUp();
+      if (_renderersReady) {
+        _localRenderer.srcObject = null;
+        _remoteRenderer.srcObject = null;
+      }
+      if (mounted) setState(() => _status = 'Llamada finalizada.');
+    } catch (error) {
+      if (mounted) setState(() => _status = 'Error al finalizar: $error');
+    }
+  }
+
+  @override
+  void dispose() {
+    _peersSubscription?.cancel();
+    _requestsSubscription?.cancel();
+    _statesSubscription?.cancel();
+    _callsSubscription?.cancel();
+    final coordinator = _coordinator;
+    final nearby = _nearby;
+    if (coordinator != null) unawaited(coordinator.dispose());
+    if (nearby != null) unawaited(nearby.dispose());
+    unawaited(_localRenderer.dispose());
+    unawaited(_remoteRenderer.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final coordinator = _coordinator;
+    final activeCall = coordinator?.hasActiveCall ?? false;
+    return PageFrame(
+      title: 'Llamadas',
+      subtitle: 'Voz y vídeo entre dispositivos cercanos conectados.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Row(children: [
+                    Icon(Icons.radar_rounded),
+                    SizedBox(width: 10),
+                    Expanded(child: Text('Conexión local', style: TextStyle(fontWeight: FontWeight.bold))),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(_status, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _startDiscovery,
+                    icon: const Icon(Icons.search_rounded),
+                    label: const Text('Buscar dispositivos cercanos'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (activeCall) ...[
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: _renderersReady && _remoteRenderer.srcObject != null
+                    ? RTCVideoView(_remoteRenderer)
+                    : const ColoredBox(
+                        color: Color(0xFF101820),
+                        child: Center(child: Text('Esperando vídeo remoto...', style: TextStyle(color: Colors.white))),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (_renderersReady && _localRenderer.srcObject != null)
+              SizedBox(
+                height: 110,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: AspectRatio(aspectRatio: 4 / 3, child: RTCVideoView(_localRenderer)),
+                ),
+              ),
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              children: [
+                IconButton.filledTonal(
+                  onPressed: _toggleMicrophone,
+                  icon: Icon(_microphoneEnabled ? Icons.mic_rounded : Icons.mic_off_rounded),
+                  tooltip: 'Micrófono',
+                ),
+                IconButton.filledTonal(
+                  onPressed: _toggleCamera,
+                  icon: Icon(_cameraEnabled ? Icons.videocam_rounded : Icons.videocam_off_rounded),
+                  tooltip: 'Cámara',
+                ),
+                IconButton.filledTonal(onPressed: _switchCamera, icon: const Icon(Icons.cameraswitch_rounded), tooltip: 'Cambiar cámara'),
+                IconButton.filled(
+                  onPressed: _hangUp,
+                  style: IconButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error, foregroundColor: Theme.of(context).colorScheme.onError),
+                  icon: const Icon(Icons.call_end_rounded),
+                  tooltip: 'Colgar',
+                ),
+              ],
+            ),
+          ] else ...[
+            Text('Dispositivos encontrados (${_peers.length})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+            const SizedBox(height: 8),
+            if (_peers.isEmpty)
+              const EmptyPanel(
+                icon: Icons.devices_other_rounded,
+                title: 'No hay dispositivos todavía',
+                detail: 'Activa la búsqueda en ambos teléfonos. Deben estar cerca y tener una ruta de red local compatible.',
+              )
+            else
+              ..._peers.map((peer) {
+                final connected = _connectedPeerIds.contains(peer.id);
+                return Card(
+                  child: ListTile(
+                    leading: const CircleAvatar(child: Icon(Icons.person_outline_rounded)),
+                    title: Text(peer.displayName),
+                    subtitle: Text(connected ? 'Conectado y listo para llamar' : 'Dispositivo cercano detectado'),
+                    trailing: connected
+                        ? Wrap(
+                            spacing: 4,
+                            children: [
+                              IconButton(
+                                onPressed: _busy ? null : () => _startCall(peer, video: false),
+                                icon: const Icon(Icons.call_rounded),
+                                tooltip: 'Llamada de voz',
+                              ),
+                              IconButton(
+                                onPressed: _busy ? null : () => _startCall(peer, video: true),
+                                icon: const Icon(Icons.video_call_rounded),
+                                tooltip: 'Videollamada',
+                              ),
+                            ],
+                          )
+                        : FilledButton(onPressed: () => _connect(peer), child: const Text('Conectar')),
+                  ),
+                );
+              }),
+          ],
+          const SizedBox(height: 10),
+          const Text(
+            'Las llamadas actuales intentan usar ICE local, sin servidores STUN/TURN. Ambos dispositivos necesitan una ruta IP local compatible; la señalización Nearby por sí sola no transporta audio ni vídeo.',
+            style: TextStyle(fontSize: 12, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class ContactsPage extends StatefulWidget {
