@@ -61,7 +61,7 @@ void main() {
         toDeviceId: 'b',
         type: CallSignalType.offer,
         createdAt: timestamp,
-        sdp: 'x' * (CallSignal.maxSdpCharacters + 1),
+        sdp: List<String>.filled(CallSignal.maxSdpCharacters + 1, 'x').join(),
       ).encode(),
       throwsArgumentError,
     );
