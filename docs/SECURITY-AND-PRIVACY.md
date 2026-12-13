@@ -4,8 +4,12 @@
 
 Las sesiones Nearby usan el protocolo autenticado de la biblioteca y el modo
 PIN/SAS. La aplicación muestra el PIN en ambos extremos y exige aprobación
-explícita para solicitudes entrantes. Los sobres de mensajes entrantes se
-validan por versión, tamaño y destinatario, y se deduplican por ID.
+explícita para solicitudes entrantes. Cada payload entrante se vincula al
+peerId proporcionado por Nearby: el senderId del sobre y de la señal de llamada
+debe coincidir con el peer de la sesión. Los sobres se validan por versión,
+tamaño y destinatario, y se deduplican por ID. Esta comprobación vincula el
+mensaje a la sesión autenticada actual; no sustituye una identidad NEXO
+persistente ni la verificación criptográfica de cuenta/dispositivo.
 
 Esto protege el enlace cercano cuando los usuarios verifican correctamente el
 mismo PIN, pero no sustituye una identidad criptográfica permanente de NEXO
