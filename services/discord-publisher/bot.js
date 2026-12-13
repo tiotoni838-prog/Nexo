@@ -70,6 +70,13 @@ const command = new SlashCommandBuilder()
         .addStringOption((o) => o.setName('enlace').setDescription('Enlace HTTPS opcional'))
         .addStringOption((o) => o.setName('publicar_en').setDescription('Fecha ISO-8601 opcional'))
         .addStringOption((o) => o.setName('expira_en').setDescription('Fecha ISO-8601 opcional')))
+      .addSubcommand((sub) => sub.setName('editar').setDescription('Edita una noticia existente.')
+        .addStringOption((o) => o.setName('id').setDescription('ID de la noticia').setRequired(true))
+        .addStringOption((o) => o.setName('titulo').setDescription('Nuevo título').setMaxLength(180).setRequired(true))
+        .addStringOption((o) => o.setName('texto').setDescription('Nuevo contenido').setMaxLength(6000).setRequired(true))
+        .addStringOption((o) => o.setName('categoria').setDescription('Nueva categoría').setMaxLength(40))
+        .addAttachmentOption((o) => o.setName('imagen').setDescription('Reemplazar imagen (opcional)'))
+        .addStringOption((o) => o.setName('enlace').setDescription('Nuevo enlace HTTPS (opcional)')))
       .addSubcommand((sub) => sub.setName('listar').setDescription('Lista noticias y sus IDs.'))
       .addSubcommand((sub) => sub.setName('eliminar').setDescription('Elimina una noticia.')
         .addStringOption((o) => o.setName('id').setDescription('ID devuelto al publicar').setRequired(true))))
@@ -129,6 +136,24 @@ client.on('interactionCreate', async (interaction) => {
         (scheduled ? 'Publicación programada.' : 'Ya puede aparecer en la app.') +
         (expiry ? ' Expira: ' + expiry + '.' : ' Permanecerá hasta que la elimines.'),
       );
+      return;
+    }
+
+    if (group === 'noticia' && sub === 'editar') {
+      const id = interaction.options.getString('id', true);
+      const attachment = interaction.options.getAttachment('imagen');
+      const imageUrl = attachment ? await uploadNewsImage(attachment) : undefined;
+      const payload = {
+        title: interaction.options.getString('titulo', true),
+        body: interaction.options.getString('texto', true),
+        category: interaction.options.getString('categoria') || 'Novedad',
+        ...(imageUrl ? { imageUrl } : {}),
+      };
+      await api('/v1/admin/news/' + encodeURIComponent(id), {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+      await interaction.editReply('Noticia ' + id + ' actualizada.');
       return;
     }
 
