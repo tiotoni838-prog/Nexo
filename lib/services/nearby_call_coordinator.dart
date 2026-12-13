@@ -36,6 +36,9 @@ class NearbyCallCoordinator {
   String? _remoteDeviceId;
   String? _callId;
   bool _disposed = false;
+  bool _initialDescriptionSent = false;
+  final List<CallSignal> _bufferedOutgoingCandidates = [];
+  final Map<String, List<CallSignal>> _pendingIncomingCandidates = {};
 
   Stream<CallCoordinatorEvent> get events => _events.stream;
   WebRtcCallEngine? get engine => _engine;
@@ -63,8 +66,11 @@ class NearbyCallCoordinator {
       callId: callId,
     );
     _attach(engine);
+    _initialDescriptionSent = false;
     final offer = await engine.createOffer(withVideo: withVideo);
     await nearby.sendCallSignal(remoteDeviceId, offer);
+    _initialDescriptionSent = true;
+    await _flushOutgoingCandidates();
   }
 
   Future<void> acceptIncoming(
@@ -83,8 +89,15 @@ class NearbyCallCoordinator {
       callId: offer.callId,
     );
     _attach(engine);
+    _initialDescriptionSent = false;
     final answer = await engine.acceptOffer(offer, withVideo: withVideo);
     await nearby.sendCallSignal(offer.fromDeviceId, answer);
+    _initialDescriptionSent = true;
+    await _flushOutgoingCandidates();
+    final earlyCandidates = _pendingIncomingCandidates.remove(offer.callId) ?? [];
+    for (final candidate in earlyCandidates) {
+      await engine.addRemoteCandidate(candidate);
+    }
   }
 
   Future<void> rejectIncoming(CallSignal offer,
@@ -141,6 +154,18 @@ class NearbyCallCoordinator {
     }
     final signal = event.signal;
     if (signal == null) return;
+    if (signal.type == CallSignalType.iceCandidate &&
+        (_engine == null || signal.callId != _callId)) {
+      final pending = _pendingIncomingCandidates.putIfAbsent(
+        signal.callId, () => <CallSignal>[],
+      );
+      if (pending.length >= 256) {
+        _emitError(StateError('Too many ICE candidates before call setup.'));
+      } else {
+        pending.add(signal);
+      }
+      return;
+    }
     if (signal.type == CallSignalType.offer) {
       if (_engine != null) {
         rejectIncoming(signal, reason: 'busy').catchError(_emitError);
@@ -177,7 +202,23 @@ class NearbyCallCoordinator {
   }
 
   void _sendSignal(CallSignal signal) {
+    if (signal.type == CallSignalType.iceCandidate && !_initialDescriptionSent) {
+      if (_bufferedOutgoingCandidates.length >= 256) {
+        _emitError(StateError('Too many local ICE candidates waiting for SDP.'));
+      } else {
+        _bufferedOutgoingCandidates.add(signal);
+      }
+      return;
+    }
     nearby.sendCallSignal(signal.toDeviceId, signal).catchError(_emitError);
+  }
+
+  Future<void> _flushOutgoingCandidates() async {
+    final queued = List<CallSignal>.from(_bufferedOutgoingCandidates);
+    _bufferedOutgoingCandidates.clear();
+    for (final signal in queued) {
+      await nearby.sendCallSignal(signal.toDeviceId, signal);
+    }
   }
 
   Future<void> _disposeActiveEngine() async {
@@ -190,6 +231,8 @@ class NearbyCallCoordinator {
     _engine = null;
     _remoteDeviceId = null;
     _callId = null;
+    _initialDescriptionSent = false;
+    _bufferedOutgoingCandidates.clear();
     _outgoingSubscription?.cancel();
     _stateSubscription?.cancel();
     _outgoingSubscription = null;
@@ -219,6 +262,7 @@ class NearbyCallCoordinator {
     final engine = _engine;
     _clearEngineReferences();
     await engine?.dispose();
+    _pendingIncomingCandidates.clear();
     await _events.close();
   }
 }
