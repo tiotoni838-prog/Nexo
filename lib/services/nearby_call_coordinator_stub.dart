@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import '../domain/call_signal.dart';
 
 class CallCoordinatorEvent {
