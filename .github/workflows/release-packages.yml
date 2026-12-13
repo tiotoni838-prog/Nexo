@@ -40,7 +40,7 @@ jobs:
           channel: stable
       - run: flutter create --platforms=android .
       - run: python tool/configure_nearby_platforms.py
-      - name: Configure persistent Android signing when release secrets are present
+      - name: Configure mandatory persistent Android release signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -232,6 +232,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set the same build number in release metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION_LINE="$(sed -n 's/^version: //p' pubspec.yaml | head -n 1)"
+          VERSION="${VERSION_LINE%%+*}"
+          if [[ -z "$VERSION" ]]; then
+            echo "::error::Could not read app version from pubspec.yaml."
+            exit 1
+          fi
+          sed -i "s/^version:.*/version: ${VERSION}+${GITHUB_RUN_NUMBER}/" pubspec.yaml
       - name: Download all platform artifacts
         uses: actions/download-artifact@v4
         with:
