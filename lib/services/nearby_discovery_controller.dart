@@ -1,10 +1,9 @@
 import 'package:nearby/nearby.dart';
 
 import '../domain/call_signal.dart';
-
 import '../storage/message_inbox_store.dart';
-import 'nearby_inbox_receiver.dart';
 import 'nearby_call_signal_channel.dart';
+import 'nearby_inbox_receiver.dart';
 import 'nearby_permission_gate.dart';
 
 /// Owns the user-visible lifecycle of local peer discovery and advertising.
