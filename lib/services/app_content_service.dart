@@ -53,7 +53,10 @@ class AppContentService {
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('Invalid release manifest response.');
     }
-    return AppRelease.fromJson(decoded);
+    return AppRelease.fromJson({
+      ...decoded,
+      'source': 'NEXO RED Update API · ${Uri.parse(_baseUrl).host}',
+    });
   }
 
   Future<AppRelease?> _fetchPublicGitHubRelease(String platform) async {
@@ -128,6 +131,7 @@ class AppContentService {
       'buildNumber': build,
       'downloadUrl': downloadUrl,
       'releaseNotes': cleanNotes,
+      'source': 'GitHub Releases · tiotoni838-prog/Nexo',
       if (publishedAt != null)
         'publishedAt': publishedAt.toUtc().toIso8601String(),
     });
