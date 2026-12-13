@@ -499,7 +499,7 @@ class _MyNexoCodeCard extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(Icons.qr_code_2_rounded, color: Theme.of(context).colorScheme.primary),
                       SizedBox(width: 9),
@@ -545,7 +545,7 @@ class _MyNexoCodeCard extends StatelessWidget {
                       label: const Text('Copiar mi código'),
                     ),
                   ),
-                  const Text(
+                  Text(
                     'Comparte este código con alguien para identificar tu dispositivo. Por ahora no es una cuenta verificada ni permite enviar mensajes por sí solo.',
                     style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSecondaryContainer, height: 1.35),
                   ),
@@ -753,7 +753,7 @@ class _ContactsPageState extends State<ContactsPage> {
               },
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Los contactos se guardan localmente. Su identificador todavía no está verificado criptográficamente.',
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
             ),
@@ -1008,7 +1008,7 @@ class _NetworkPageState extends State<NetworkPage> {
             const SizedBox(height: 16),
             const NoticeCard(),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'La conexión cercana transporta datos entre dispositivos. El cifrado de extremo a extremo de NEXO RED y la identidad criptográfica aún deben añadirse antes de usarla para conversaciones privadas.',
               style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
             ),
@@ -1107,7 +1107,7 @@ class _SettingsPageState extends State<SettingsPage> {
               style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 5),
-            const Text(
+            Text(
               'Elige una paleta de color. El tema se aplica a las superficies y textos de toda la aplicación.',
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
             ),
@@ -1374,7 +1374,7 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
                       Expanded(
                         child: SelectableText(
                           identity.deviceId,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ),
@@ -1397,7 +1397,7 @@ class _DeviceIdentityPanelState extends State<DeviceIdentityPanel> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  const Text(
+                  Text(
                     'Este es tu ID para compartir con otro usuario. Es local a esta instalación; todavía no verifica identidades ni crea una cuenta.',
                     style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
