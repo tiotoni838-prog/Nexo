@@ -1,0 +1,6 @@
+{
+  "name": "Aether Studio",
+  "description": "Plataforma de inteligencia artificial minimalista en modo oscuro con modo autónomo, conectores universales en el chat, estudio de video Media3 para YouTube, navegador Google Chrome y actualizaciones in-app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

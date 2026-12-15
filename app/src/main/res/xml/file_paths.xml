@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path
+        name="exported_videos"
+        path="exports/" />
+    <files-path
+        name="imported_videos"
+        path="imports/" />
+    <files-path
+        name="project_thumbnails"
+        path="thumbnails/" />
+    <files-path
+        name="agent_artifacts"
+        path="artifacts/" />
+    <cache-path
+        name="cache_videos"
+        path="exports/" />
+</paths>

@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Aether Studio</string>
+    <string name="nav_agent">Aether IA</string>
+    <string name="nav_studio">Estudio</string>
+    <string name="nav_browser">Chrome</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="studio_tagline">Estudio creativo y edición inteligente para YouTube</string>
+    <string name="studio_new_project">Nuevo Proyecto</string>
+    <string name="studio_empty_title">Tu estudio está listo</string>
+    <string name="studio_empty_subtitle">Sube un video propio para que Aether IA lo recorte, genere la miniatura 1280×720, redacte el SEO y lo prepare para YouTube.</string>
+    <string name="editor_pick_video">Elegir video propio</string>
+    <string name="editor_change_video">Cambiar video</string>
+    <string name="editor_trim_range">Rango de recorte</string>
+    <string name="editor_aspect_ratio">Formato de salida</string>
+    <string name="editor_audio_mode">Audio del video</string>
+    <string name="editor_export_mp4">Exportar MP4</string>
+    <string name="editor_cancel_export">Cancelar exportación</string>
+    <string name="editor_share_youtube">Publicar en YouTube</string>
+    <string name="editor_generate_seo">Generar guion y SEO con IA</string>
+    <string name="editor_auto_edit">IA Edita y Llena Todo</string>
+    <string name="editor_speak_script">Escuchar narración (TTS)</string>
+    <string name="editor_stop_tts">Detener voz</string>
+    <string name="copilot_title">Aether IA</string>
+    <string name="copilot_placeholder">Escribe, pide un conector o adjunta un video...</string>
+    <string name="copilot_send">Enviar</string>
+    <string name="copilot_clear">Nueva conversación</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="policy_notice">Diseñado para editar y publicar contenido original o autorizado. La monetización requiere pertenecer al Programa de Socios y activarse en YouTube Studio.</string>
+</resources>
